@@ -313,7 +313,7 @@ for(let side of [-1,1]){
 for(let j=0;j<3;j++){const button=sphere(player,0,1.54-j*.13,.34,.025,.025,.018,mat(0xd6c9a8),10)}
 player.position.set(-5,0,5);
 // A driveable village taxi with body, cabin, windows, lights, mirrors and four wheels.
-const taxi=new THREE.Group();scene.add(taxi);taxi.position.set(-12,terrainHeight(-12,13),13);
+const taxi=new THREE.Group();scene.add(taxi);taxi.position.set(-5,terrainHeight(-5,12),12);
 const taxiBodyMat=mat(0xf2c52c),taxiDark=mat(0x262b30),glass= new THREE.MeshStandardMaterial({color:0x8dc4d4,metalness:.15,roughness:.25}),rubber=mat(0x17191c);
 const taxiBody=new THREE.Mesh(new THREE.BoxGeometry(2.05,.68,4.05),taxiBodyMat);taxiBody.position.y=.88;taxi.add(taxiBody);
 const taxiBonnet=new THREE.Mesh(new THREE.BoxGeometry(1.98,.25,1.05),taxiBodyMat);taxiBonnet.position.set(0,1.23,-1.35);taxi.add(taxiBonnet);
