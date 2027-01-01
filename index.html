@@ -52,22 +52,69 @@ const templeRoof=new THREE.Mesh(new THREE.ConeGeometry(4.5,2.4,4),mat(0x9c4935))
 box(-28,1.15,-40.35,1.4,1.8,.15,0x563a28);
 const templeSign=document.createElement('canvas');templeSign.width=512;templeSign.height=100;const ts=templeSign.getContext('2d');ts.fillStyle='#fff0c4';ts.fillRect(0,0,512,100);ts.fillStyle='#6b3022';ts.font='bold 48px sans-serif';ts.textAlign='center';ts.fillText('जल्किनी मन्दिर',256,68);
 const templeBoard=new THREE.Mesh(new THREE.PlaneGeometry(4, .8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(templeSign)}));templeBoard.position.set(-28,2.7,-40.25);scene.add(templeBoard);
-// Putali NPC: floral blouse, black skirt and waist sash
+// Putali NPC with a detailed face, hair, blouse, skirt and visible arms
 const putali=new THREE.Group();scene.add(putali);putali.position.set(-5,0,-2.1);
-const skin=mat(0xb87951), blouse=mat(0xe6a5bd), skirt=mat(0x25232a), sash=mat(0xb84b36);
-const pHead=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),skin);pHead.position.y=1.85;putali.add(pHead);
-const pHair=new THREE.Mesh(new THREE.SphereGeometry(.36,14,9,0,Math.PI*2,0,Math.PI/2),mat(0x211914));pHair.position.y=1.98;putali.add(pHair);
-const pBody=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.62,4,8),blouse);pBody.position.y=1.05;putali.add(pBody);
-const pSkirt=new THREE.Mesh(new THREE.ConeGeometry(.58,.9,12),skirt);pSkirt.position.y=.48;putali.add(pSkirt);
-const pBelt=new THREE.Mesh(new THREE.TorusGeometry(.39,.07,6,20),sash);pBelt.rotation.x=Math.PI/2;pBelt.position.y=.72;putali.add(pBelt);
-for(const ex of [-.12,.12]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),mat(0x17120f));eye.position.set(ex,1.88,.31);putali.add(eye)}
-const pNose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),skin);pNose.position.set(0,1.81,.34);putali.add(pNose);
-// player
+const skin=mat(0xb87951), blouse=mat(0xe6a5bd), skirt=mat(0x25232a), sash=mat(0xb84b36), pHairMat=mat(0x211914);
+const pSkirt=new THREE.Mesh(new THREE.ConeGeometry(.58,.9,18),skirt);pSkirt.position.y=.48;putali.add(pSkirt);
+const pBody=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.58,6,14),blouse);pBody.position.y=1.17;putali.add(pBody);
+const pNeck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.18,12),skin);pNeck.position.y=1.66;putali.add(pNeck);
+sphere(putali,0,1.99,0,.30,.36,.27,skin,24);
+sphere(putali,0,2.22,-.02,.31,.17,.28,pHairMat,24);
+sphere(putali,-.24,2.05,.02,.09,.28,.23,pHairMat);sphere(putali,.24,2.05,.02,.09,.28,.23,pHairMat);
+for(const side of [-1,1]){
+ sphere(putali,side*.29,1.99,0,.065,.11,.07,skin);
+ sphere(putali,side*.115,2.04,.24,.06,.045,.022,mat(0xffffff));
+ sphere(putali,side*.115,2.04,.26,.028,.034,.012,mat(0x3b291e));
+ sphere(putali,side*.115,2.105,.245,.07,.016,.02,pHairMat);
+ const arm=new THREE.Group();arm.position.set(side*.34,1.43,0);putali.add(arm);
+ limb(arm,[0,0,0],[side*.14,-.33,.02],.09,.075,blouse);
+ limb(arm,[side*.14,-.33,.02],[side*.17,-.59,.06],.075,.055,skin);
+ sphere(arm,side*.17,-.64,.07,.07,.09,.06,skin);
+}
+sphere(putali,0,1.96,.29,.04,.07,.045,skin);
+const pMouthCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.07,1.88,.25),new THREE.Vector3(0,1.86,.28),new THREE.Vector3(.07,1.88,.25));
+putali.add(new THREE.Mesh(new THREE.TubeGeometry(pMouthCurve,10,.01,6,false),mat(0x63352d)));
+const pBelt=new THREE.Mesh(new THREE.TorusGeometry(.39,.065,8,24),sash);pBelt.rotation.x=Math.PI/2;pBelt.position.y=.72;putali.add(pBelt);
+// Detailed, human-proportioned player character
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x26724b));body.position.y=1.05;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),mat(0xb87951));head.position.y=1.95;player.add(head);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.22,10),mat(0xb87951));neck.position.y=1.57;player.add(neck);const nose=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),mat(0xa96847));nose.position.set(0,1.96,.36);player.add(nose);for(const ex of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),mat(0x17120f));eye.position.set(ex,2.02,.34);player.add(eye)}
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.39,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x211b18));hair.position.y=2.08;player.add(hair);
-const legs=[];for(let x of [-.22,.22]){let l=new THREE.Mesh(new THREE.BoxGeometry(.22,.72,.25),mat(0x252b35));l.position.set(x,.36,0);player.add(l);legs.push(l)}
+const skinTone=mat(0xb97855), hairTone=mat(0x211914), shirtTone=mat(0x28734b), trouserTone=mat(0x242b35), shoeTone=mat(0x30251f);
+function sphere(parent,x,y,z,sx,sy,sz,material,seg=20){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+function limb(parent,a,b,r1,r2,material){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=v2.clone().sub(v1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),material);m.position.copy(v1.add(v2).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m}
+const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.58,.38,.34),trouserTone);pelvis.position.y=.91;player.add(pelvis);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,6,16),shirtTone);torso.position.y=1.35;torso.castShadow=true;player.add(torso);
+const collar=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.13,16),mat(0xe6e0d1));collar.position.y=1.76;player.add(collar);
+const neck2=new THREE.Mesh(new THREE.CylinderGeometry(.115,.14,.23,14),skinTone);neck2.position.y=1.86;player.add(neck2);
+sphere(player,0,2.18,0,.32,.405,.29,skinTone,28);
+// ears, eyes with whites/irises/pupils, brows, nose and mouth all face forward (+Z)
+for(const side of [-1,1]){
+ sphere(player,side*.315,2.18,0,.075,.12,.075,skinTone);
+ sphere(player,side*.125,2.235,.258,.067,.052,.025,mat(0xffffff));
+ sphere(player,side*.125,2.235,.282,.031,.037,.014,mat(0x4a3024));
+ sphere(player,side*.125,2.235,.294,.016,.024,.009,mat(0x111111));
+ const brow=sphere(player,side*.125,2.315,.266,.078,.018,.025,hairTone);
+ brow.rotation.z=side*.08;
+}
+sphere(player,0,2.16,.305,.047,.078,.055,mat(0x9e6348));
+const mouthCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.085,2.055,.276),new THREE.Vector3(0,2.035,.305),new THREE.Vector3(.085,2.055,.276));
+const mouth=new THREE.Mesh(new THREE.TubeGeometry(mouthCurve,12,.012,6,false),mat(0x63352d));player.add(mouth);
+sphere(player,0,2.47,-.015,.33,.19,.3,hairTone,24);
+sphere(player,-.25,2.35,.04,.09,.23,.25,hairTone);
+sphere(player,.25,2.35,.04,.09,.23,.25,hairTone);
+// shoulders, articulated-looking arms, hands, trousers and shoes
+const arms=[],legs=[];
+for(const side of [-1,1]){
+ sphere(player,side*.39,1.58,0,.17,.18,.18,shirtTone);
+ const arm=new THREE.Group();arm.position.set(side*.4,1.58,0);player.add(arm);
+ limb(arm,[0,0,0],[side*.12,-.38,.015],.105,.085,shirtTone);
+ limb(arm,[side*.12,-.38,.015],[side*.14,-.68,.06],.085,.065,skinTone);
+ sphere(arm,side*.14,-.73,.07,.085,.105,.07,skinTone);
+ arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.17,.82,0);player.add(leg);
+ limb(leg,[0,0,0],[0,-.48,0],.13,.11,trouserTone);
+ limb(leg,[0,-.48,0],[0,-.77,.015],.11,.095,trouserTone);
+ sphere(leg,0,-.82,.11,.14,.09,.23,shoeTone);
+ legs.push(leg);
+}
 player.position.set(0,0,5);
 camera.position.set(0,6,13);
 let dx=0,dz=0,walking=false;const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');let active=false;
@@ -75,7 +122,7 @@ function move(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.to
 pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);move(e)});pad.addEventListener('pointermove',e=>{if(active)move(e)});function stop(){active=false;dx=dz=0;walking=false;stick.style.transform='translate(0,0)'}pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
 document.querySelector('#jump').addEventListener('click',()=>{document.querySelector('#msg').textContent='गाउँमा स्वागत छ, प्रमोद!';setTimeout(()=>document.querySelector('#msg').textContent='जॉयस्टिक चलाएर गाउँ घुम्नुहोस्',2200)});
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')dz=-1;if(e.key==='ArrowDown'||e.key==='s')dz=1;if(e.key==='ArrowLeft'||e.key==='a')dx=-1;if(e.key==='ArrowRight'||e.key==='d')dx=1;walking=true});addEventListener('keyup',()=>{dx=dz=0;walking=false});
-let missionDone=false;function sayNepali(t){const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}document.querySelector('#talk').addEventListener('click',()=>{const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<4.5;if(!near){document.querySelector('#msg').textContent='पुतलीको नजिक गएर कुरा गर्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}});function animate(){requestAnimationFrame(animate);if(walking){const speed=.105;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-35,Math.min(35,player.position.x));player.position.z=Math.max(-65,Math.min(18,player.position.z));player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x}
+let missionDone=false;function sayNepali(t){const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}document.querySelector('#talk').addEventListener('click',()=>{const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<4.5;if(!near){document.querySelector('#msg').textContent='पुतलीको नजिक गएर कुरा गर्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}});function animate(){requestAnimationFrame(animate);if(walking){const speed=.105;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-35,Math.min(35,player.position.x));player.position.z=Math.max(-65,Math.min(18,player.position.z));player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-Math.sin(Date.now()*.012)*.22;arms[1].rotation.x=Math.sin(Date.now()*.012)*.22}
 if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<5){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);camera.position.lerp(new THREE.Vector3(player.position.x,6,player.position.z+10),.08);camera.lookAt(target);renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
