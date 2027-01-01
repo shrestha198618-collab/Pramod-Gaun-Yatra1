@@ -8,8 +8,26 @@
 </style>
 </head>
 <body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><div id="mapPanel">🧭 <b>गाउँको नक्सा</b><br>🏡 बस्ती　🌾 खेत<br>🌲 वन　🌊 खोला<br>📍 पुतलीको पसल</div><div id="mapCredit">Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community</div><button id="drive">🚕 ट्याक्सी चढ्नुहोस्</button><button id="horn">📣 हर्न</button><div id="speed">गति: ० km/h</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
+<script>
+(function(){
+ const show=(message)=>{
+  let panel=document.getElementById('bootError');
+  if(!panel){panel=document.createElement('div');panel.id='bootError';panel.style.cssText='position:fixed;inset:12% 6% auto;z-index:99999;background:#fff;color:#7b1f1f;border:3px solid #b33;border-radius:14px;padding:16px;font:14px/1.5 system-ui;white-space:pre-wrap;max-height:70%;overflow:auto;box-shadow:0 4px 24px #0008';document.body.appendChild(panel)}
+  panel.textContent='गेम सुरु हुन सकेन।\n'+message+'\n\nयो सन्देशको स्क्रिनसट पठाउनुहोस्।';
+ };
+ window.addEventListener('error',e=>show(e.message||'Script loading error'));
+ window.addEventListener('unhandledrejection',e=>show(String(e.reason||'Module loading error')));
+ window.setTimeout(()=>{if(!document.querySelector('#game canvas'))show('Three.js लोड हुन सकेन वा WebGL सुरु भएन। इन्टरनेट जडान जाँच्नुहोस्।');},12000);
+})();
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+ THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch(firstError) {
+ try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
+ catch(secondError) { throw new Error('Three.js CDN दुवैबाट लोड भएन: '+secondError); }
+}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ef);scene.fog=new THREE.Fog(0x9bd5ef,100,260);
 const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,420);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;document.querySelector('#game').appendChild(renderer.domElement);
@@ -152,7 +170,7 @@ road([[-7,-45],[-12,-49],[-15,-54],[-19,-60],[-22,-66],[-26,-72],[-30,-78]],3.6,
  for(const p of [[-12,20],[-3,2],[5,-18],[15,-42],[22,-68],[-17,-29],[-29,-52]])lamp(p[0],p[1]);
  const welcome=new THREE.Group();welcome.position.set(-16,terrainHeight(-16,24),24);welcome.rotation.y=.2;scene.add(welcome);
  const welcomeBoard=new THREE.Mesh(new THREE.BoxGeometry(7,.95,.18),mat(0x245d3b));welcomeBoard.position.y=3.15;welcome.add(welcomeBoard);
- const boardTrim=new THREE.Mesh(new THREE.BoxGeometry(7.2,1.12,.12),mat(0xe5c46b));boardTrim.position.set(0,3.15,-.12);welcome.add(boardTrim);welcome.add(board);
+ const boardTrim=new THREE.Mesh(new THREE.BoxGeometry(7.2,1.12,.12),mat(0xe5c46b));boardTrim.position.set(0,3.15,-.12);welcome.add(boardTrim);welcome.add(welcomeBoard);
  const postMat=mat(0x65452b);for(const x of [-2.8,2.8]){const post=new THREE.Mesh(new THREE.BoxGeometry(.2,3.2,.2),postMat);post.position.set(x,1.6,0);welcome.add(post)}
  const welcomeText=document.createElement('canvas');welcomeText.width=1024;welcomeText.height=180;const wc=welcomeText.getContext('2d');wc.fillStyle='#174b30';wc.fillRect(0,0,1024,180);wc.strokeStyle='#f2d58a';wc.lineWidth=9;wc.strokeRect(8,8,1008,164);wc.fillStyle='#fff4cf';wc.font='bold 76px sans-serif';wc.textAlign='center';wc.textBaseline='middle';wc.fillText('पत्थरकोटमा स्वागत छ',512,91);
  const welcomeTex=new THREE.CanvasTexture(welcomeText);const signFace=new THREE.Mesh(new THREE.PlaneGeometry(6.7,.82),new THREE.MeshBasicMaterial({map:welcomeTex}));signFace.position.set(0,3.15,.105);welcome.add(signFace);
