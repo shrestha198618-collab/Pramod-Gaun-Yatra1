@@ -19,6 +19,12 @@
 </style>
 </head>
 <body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><div id="mapPanel">🧭 <b>गाउँको नक्सा</b><br>🏡 बस्ती　🌾 खेत<br>🌲 वन　🌊 खोला<br>📍 पुतलीको पसल</div><div id="mapCredit">Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community</div><button id="drive">🚕 ट्याक्सी चढ्नुहोस्</button><button id="horn">📣 हर्न</button><div id="speed">गति: ० km/h</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
+<div id="brTop">⚔️ BATTLE ROYALE • सुरक्षित क्षेत्र</div>
+<div id="brHud">❤️ स्वास्थ्य <span id="hpText">100</span><div class="bar"><div id="healthFill"></div></div>
+🔫 गोली: <span id="ammoText">30</span>　👥 बाँकी: <span id="aliveText">10</span><br>🟢 सुरक्षित क्षेत्र: <span id="zoneText">145</span>m</div>
+<div id="brSettings"><button id="qualityBtn">ग्राफिक्स: LOW</button><button id="colorBtn">रङ मोड</button></div>
+<div id="brControls"><button class="brBtn" id="fireBtn">गोली</button><button class="brBtn brSmall" id="reloadBtn">RELOAD</button><button class="brBtn brSmall" id="weaponBtn">हतियार बदल्नु</button><button class="brBtn brSmall" id="crouchBtn">लुक्नु</button></div>
+<div id="brToast"></div>
 <script>
 (function(){
  const show=(message)=>{
