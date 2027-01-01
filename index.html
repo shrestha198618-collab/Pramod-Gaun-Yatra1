@@ -96,33 +96,52 @@ for(let i=0;i<5;i++){box(7+i*1.3,.18,-12, .9,.35,.9,0x8d6843)}
 // More connected village roads: a winding main road and smaller lanes.
 function road(points,width,color=0xb49a70){
  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])));
- const verts=[],uv=[],indices=[],steps=140;
+ const verts=[],uv=[],indices=[],steps=220;
  for(let i=0;i<=steps;i++){
   const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t);
   const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
-  const y=terrainHeight(p.x,p.z)+.2;
-  const a=new THREE.Vector3(p.x,0,p.z).addScaledVector(side,width/2);
-  const b=new THREE.Vector3(p.x,0,p.z).addScaledVector(side,-width/2);
-  verts.push(a.x,y,a.z,b.x,y,b.z);uv.push(0,t,1,t);
+  const a=p.clone().addScaledVector(side,width/2),b=p.clone().addScaledVector(side,-width/2);
+  // Sample terrain under both road edges so the road follows sloping ground instead of hovering.
+  const ya=terrainHeight(a.x,a.z)+.34,yb=terrainHeight(b.x,b.z)+.34;
+  verts.push(a.x,ya,a.z,b.x,yb,b.z);uv.push(0,t,1,t);
   if(i<steps){const q=i*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
- const shoulderGeo=geo.clone();
- const shoulder=new THREE.Mesh(shoulderGeo,new THREE.MeshStandardMaterial({color:0x756b55,roughness:1,side:THREE.DoubleSide}));
- // A wider compacted-earth shoulder gives each road a raised, finished edge.
+ // Wide gravel shoulders, also fitted to the terrain at their outside edges.
  const outerVerts=[],outerIdx=[];
- for(let i=0;i<=steps;i++){const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize(),y=terrainHeight(p.x,p.z)+.13;
- const a=p.clone().addScaledVector(side,width/2+.85),b=p.clone().addScaledVector(side,-width/2-.85);outerVerts.push(a.x,y,a.z,b.x,y,b.z);if(i<steps){const q=i*2;outerIdx.push(q,q+1,q+2,q+1,q+3,q+2)}}
- const outer=new THREE.BufferGeometry();outer.setAttribute('position',new THREE.Float32BufferAttribute(outerVerts,3));outer.setIndex(outerIdx);outer.computeVertexNormals();const verge=new THREE.Mesh(outer,new THREE.MeshStandardMaterial({color:0x88775e,roughness:1,side:THREE.DoubleSide}));verge.receiveShadow=true;scene.add(verge);
+ for(let i=0;i<=steps;i++){
+  const p=curve.getPoint(i/steps),tan=curve.getTangent(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+  const l=p.clone().addScaledVector(side,width/2+1.15),r=p.clone().addScaledVector(side,-width/2-1.15);
+  outerVerts.push(l.x,terrainHeight(l.x,l.z)+.20,l.z,r.x,terrainHeight(r.x,r.z)+.20,r.z);
+  if(i<steps){const q=i*2;outerIdx.push(q,q+1,q+2,q+1,q+3,q+2);}
+ }
+ const outer=new THREE.BufferGeometry();outer.setAttribute('position',new THREE.Float32BufferAttribute(outerVerts,3));outer.setIndex(outerIdx);outer.computeVertexNormals();
+ const verge=new THREE.Mesh(outer,new THREE.MeshStandardMaterial({color:0x88775e,roughness:1,side:THREE.DoubleSide}));verge.receiveShadow=true;scene.add(verge);
  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);
- // Broken pale centre markings on the main road only.
- if(width>=6){for(let i=5;i<steps;i+=15){const p=curve.getPoint(i/steps),tan=curve.getTangent(i/steps);const mark=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,1.8),mat(0xe7dfc4));mark.position.set(p.x,terrainHeight(p.x,p.z)+.24,p.z);mark.rotation.y=Math.atan2(tan.x,tan.z);scene.add(mark)}}
+ // Raised edge markers and broken centre lines make the main road visibly readable.
+ if(width>=6){
+  for(let i=5;i<steps;i+=16){
+   const p=curve.getPoint(i/steps),tan=curve.getTangent(i/steps);
+   const mark=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,2.1),mat(0xf0e8cb));
+   mark.position.set(p.x,terrainHeight(p.x,p.z)+.42,p.z);mark.rotation.y=Math.atan2(tan.x,tan.z);scene.add(mark);
+  }
+ }
  return mesh;
 }
 road([[-5,38],[-3,27],[-7,16],[-8,6],[-5,-7],[-2,-16],[4,-26],[8,-38],[13,-50],[18,-62],[23,-78],[29,-96]],8,0x494b49);
 road([[-5,-13],[-11,-15],[-17,-20],[-25,-26],[-29,-32],[-33,-39]],4,0x756b5c);
 road([[2,-24],[8,-25],[13,-29],[18,-33],[22,-38],[27,-44],[31,-51]],4,0x756b5c);
 road([[-7,-45],[-12,-49],[-15,-54],[-19,-60],[-22,-66],[-26,-72],[-30,-78]],3.6,0x756b5c);
+// Expanded road network: paved village connectors to the police post, health post,
+ // school, ward office, market and upper hillside homes.
+ road([[29,-96],[36,-82],[42,-65],[45,-48],[45,-32],[43,-17]],6,0x555653);
+ road([[45,-32],[30,-28],[12,-25],[-8,-25],[-27,-25],[-51,-25]],5.2,0x625e55);
+ road([[18,-62],[28,-64],[40,-63],[48,-60]],4.6,0x756b5c);
+ road([[-27,-25],[-36,-39],[-43,-55],[-48,-72],[-48,-96]],4.5,0x756b5c);
+ road([[8,-38],[4,-52],[0,-67],[8,-83],[8,-101]],4.2,0x756b5c);
+ road([[43,-17],[55,-10],[68,-12],[79,-22]],3.8,0x756b5c);
+ road([[-5,38],[8,31],[21,23],[34,12],[48,5]],4,0x756b5c);
+
  // Roadside lamps and a clear Pattharkot welcome sign.
  function lamp(x,z){
   const y=terrainHeight(x,z);
