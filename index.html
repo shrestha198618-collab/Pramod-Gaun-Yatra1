@@ -313,7 +313,7 @@ for(let side of [-1,1]){
 for(let j=0;j<3;j++){const button=sphere(player,0,1.54-j*.13,.34,.025,.025,.018,mat(0xd6c9a8),10)}
 player.position.set(-5,0,5);
 // A driveable village taxi with body, cabin, windows, lights, mirrors and four wheels.
-const taxi=new THREE.Group();scene.add(taxi);taxi.position.set(-5,terrainHeight(-5,12),12);
+const taxi=new THREE.Group();scene.add(taxi);taxi.position.set(-9,terrainHeight(-9,5),5);taxi.visible=true;taxi.renderOrder=5;
 const taxiBodyMat=mat(0xf2c52c),taxiDark=mat(0x262b30),glass= new THREE.MeshStandardMaterial({color:0x8dc4d4,metalness:.15,roughness:.25}),rubber=mat(0x17191c);
 const taxiBody=new THREE.Mesh(new THREE.BoxGeometry(2.05,.68,4.05),taxiBodyMat);taxiBody.position.y=.88;taxi.add(taxiBody);
 const taxiBonnet=new THREE.Mesh(new THREE.BoxGeometry(1.98,.25,1.05),taxiBodyMat);taxiBonnet.position.set(0,1.23,-1.35);taxi.add(taxiBonnet);
@@ -325,7 +325,11 @@ const taxiRoof=new THREE.Mesh(new THREE.BoxGeometry(.68,.15,.32),taxiBodyMat);ta
 const taxiSign=new THREE.Mesh(new THREE.BoxGeometry(.58,.12,.2),mat(0xffffff));taxiSign.position.set(0,2.22,.15);taxi.add(taxiSign);
 for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.08),mat(0xfff4c4));lamp.position.set(side*.65,1.03,-2.05);taxi.add(lamp);const tail=new THREE.Mesh(new THREE.BoxGeometry(.35,.2,.08),mat(0xc52c25));tail.position.set(side*.68,1.02,2.05);taxi.add(tail)}
 const taxiWheels=[];for(const side of [-1,1])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,18),rubber);w.rotation.z=Math.PI/2;w.position.set(side*1.02,.48,z);taxi.add(w);taxiWheels.push(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.235,12),mat(0xb8b8b8));hub.rotation.z=Math.PI/2;hub.position.set(side*1.02,.48,z);taxi.add(hub)}
-taxi.castShadow=true;taxi.traverse(o=>{if(o.isMesh)o.castShadow=true});
+taxi.castShadow=true;taxi.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+// Bright roof beacon and ground ring make the taxi easy to spot.
+const taxiBeacon=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1.05,10),mat(0xffdf35));taxiBeacon.position.set(0,2.72,.15);taxi.add(taxiBeacon);
+const taxiBeaconTop=new THREE.Mesh(new THREE.SphereGeometry(.24,14,10),new THREE.MeshStandardMaterial({color:0xffdf35,emissive:0xffb000,emissiveIntensity:.65}));taxiBeaconTop.position.set(0,3.32,.15);taxi.add(taxiBeaconTop);
+const taxiRing=new THREE.Mesh(new THREE.RingGeometry(2.45,2.72,40),new THREE.MeshBasicMaterial({color:0xffdf35,side:THREE.DoubleSide,transparent:true,opacity:.8}));taxiRing.rotation.x=-Math.PI/2;taxiRing.position.y=.06;taxi.add(taxiRing);
 let driveMode=false;
 camera.position.set(-5,7.5,15);
 const driveButton=document.querySelector('#drive');
@@ -333,7 +337,7 @@ driveButton.addEventListener('click',()=>{
  const d=Math.hypot(player.position.x-taxi.position.x,player.position.z-taxi.position.z);
  if(!driveMode&&d>8){document.querySelector('#msg').textContent='ट्याक्सीमा चढ्न पहेँलो गाडीको नजिक जानुहोस्';return}
  driveMode=!driveMode;
- if(driveMode){player.visible=false;taxi.visible=true;driveButton.textContent='🚶 ट्याक्सीबाट ओर्लनुहोस्';document.querySelector('#msg').textContent='ट्याक्सी चलाउनुहोस्: जोयस्टिक वा हिँड्नुहोस् बटन प्रयोग गर्नुहोस्';}
+ if(driveMode){taxi.visible=true;player.visible=false;driveButton.textContent='🚶 ट्याक्सीबाट ओर्लनुहोस्';document.querySelector('#msg').textContent='ट्याक्सी चलाउनुहोस्: जोयस्टिक वा हिँड्नुहोस् बटन प्रयोग गर्नुहोस्';}
  else{player.visible=true;player.position.set(taxi.position.x+2,terrainHeight(taxi.position.x+2,taxi.position.z),taxi.position.z);driveButton.textContent='🚕 ट्याक्सी चढ्नुहोस्';document.querySelector('#msg').textContent='ट्याक्सीबाट ओर्लनुभयो';}
 });
 let mapView=false;
