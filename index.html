@@ -5,6 +5,17 @@
 <title>प्रमोदको गाउँ यात्रा</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd5ef;font-family:system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0}#mapPanel{position:fixed;left:10px;bottom:178px;z-index:8;background:#102d25d9;color:white;padding:8px 10px;border:1px solid #ffffff66;border-radius:12px;font-size:11px;line-height:1.6;pointer-events:none}#mapPanel b{color:#ffe08a}#mapCredit{position:fixed;right:8px;bottom:7px;z-index:8;background:#ffffffcc;color:#222;padding:3px 6px;border-radius:5px;font-size:10px}#hud{position:fixed;top:12px;left:12px;color:white;text-shadow:0 2px 4px #234;font-weight:700;z-index:2}#hint{font-size:12px;font-weight:500}#pad{position:fixed;bottom:22px;left:20px;width:142px;height:142px;border-radius:50%;background:#ffffff44;border:2px solid #fff8;z-index:3}#stick{position:absolute;width:58px;height:58px;left:40px;top:40px;border-radius:50%;background:#fff9;border:2px solid #fff}#jump{position:fixed;right:24px;bottom:35px;width:76px;height:76px;border-radius:50%;border:2px solid white;background:#e8a23acc;color:#fff;font-weight:800;font-size:15px;z-index:20;pointer-events:auto;touch-action:none} #talk{z-index:20;pointer-events:auto;touch-action:none} #pad{z-index:15;touch-action:none}#mission{position:fixed;right:12px;top:12px;z-index:4;background:#fffE;color:#183b25;padding:10px 12px;border-radius:12px;max-width:190px;font-size:12px;box-shadow:0 2px 8px #2345}#horn{position:fixed;right:24px;bottom:195px;z-index:22;padding:10px 14px;border:2px solid white;border-radius:12px;background:#243f58eF;color:white;font-weight:900;font-size:14px;touch-action:manipulation}#speed{position:fixed;right:12px;top:205px;z-index:21;background:#102d25eF;color:#fff;border:1px solid #fff8;border-radius:10px;padding:7px 10px;font-weight:800;font-size:12px;min-width:108px;text-align:center}#drive{position:fixed;right:14px;top:154px;z-index:21;padding:11px 13px;border:2px solid #fff;border-radius:13px;background:#c47b19ee;color:white;font-weight:900;font-size:13px;box-shadow:0 2px 8px #1238;touch-action:manipulation}#talk{position:fixed;right:24px;bottom:125px;width:76px;height:54px;border-radius:14px;border:2px solid white;background:#247b54dd;color:white;font-weight:800;z-index:3}#msg{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#123b;color:white;padding:7px 12px;border-radius:18px;font-size:12px;white-space:nowrap}
+
+/* Battle Royale mobile HUD */
+#brHud{position:fixed;top:58px;left:10px;z-index:30;color:#fff;text-shadow:0 2px 4px #000;background:#14251dcc;border:1px solid #ffffff77;border-radius:12px;padding:8px 10px;font-size:12px;min-width:145px;pointer-events:none}
+#brHud .bar{height:8px;background:#333;border-radius:8px;overflow:hidden;margin:4px 0}#healthFill{height:100%;width:100%;background:#39d66b}#brTop{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:31;background:#14251ddd;color:#fff;border:1px solid #fff8;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+#brControls{position:fixed;right:12px;bottom:22px;z-index:32;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.brBtn{border:2px solid #fff;border-radius:50%;width:62px;height:62px;background:#a52d24e8;color:#fff;font-weight:900;font-size:13px;box-shadow:0 2px 8px #0008;touch-action:manipulation}
+.brSmall{border-radius:12px;width:auto;height:38px;padding:0 11px;background:#173d63ed;font-size:12px}
+#brSettings{position:fixed;left:10px;top:140px;z-index:32;display:flex;gap:5px;flex-wrap:wrap;max-width:150px}
+#brSettings button{border:1px solid #fff;border-radius:9px;padding:6px 8px;background:#173d63dd;color:#fff;font-size:10px}
+#brToast{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:40;background:#13251fee;color:white;border:2px solid #f3cf61;border-radius:14px;padding:12px 16px;font-weight:800;text-align:center;display:none;max-width:85%}
+@media(max-width:500px){#mission{top:100px;right:8px;max-width:130px;font-size:10px}#mapPanel{bottom:175px;font-size:10px}#brSettings{top:155px;max-width:125px}#brHud{top:58px;font-size:11px;min-width:125px}#brControls{right:8px;bottom:18px}}
 </style>
 </head>
 <body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><div id="mapPanel">🧭 <b>गाउँको नक्सा</b><br>🏡 बस्ती　🌾 खेत<br>🌲 वन　🌊 खोला<br>📍 पुतलीको पसल</div><div id="mapCredit">Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community</div><button id="drive">🚕 ट्याक्सी चढ्नुहोस्</button><button id="horn">📣 हर्न</button><div id="speed">गति: ० km/h</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
@@ -491,7 +502,63 @@ walkButton.addEventListener('pointercancel',walkStop);
 walkButton.addEventListener('lostpointercapture',walkStop);
 walkButton.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')dz=-1;if(e.key==='ArrowDown'||e.key==='s')dz=1;if(e.key==='ArrowLeft'||e.key==='a')dx=-1;if(e.key==='ArrowRight'||e.key==='d')dx=1;walking=true});addEventListener('keyup',()=>{dx=dz=0;walking=false});
-let missionDone=false;function sayNepali(t){if(!('speechSynthesis' in window)){document.querySelector('#msg').textContent=t;return}const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}function talkToPutali(e){if(e)e.preventDefault();const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<9;if(!near){document.querySelector('#msg').textContent='पहिले हिँड्नुहोस् र पुतलीको नजिक पुग्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}}const talkButton=document.querySelector('#talk');talkButton.addEventListener('pointerup',talkToPutali);talkButton.addEventListener('click',e=>{e.preventDefault()});function animate(){requestAnimationFrame(animate);shopArrow.rotation.y+=.012;const activeActor=driveMode?taxi:player;const shopDistance=Math.round(Math.hypot(activeActor.position.x+5,activeActor.position.z+7));distanceLabel.textContent=shopDistance<8?'📍 पुतलीको पसल आइपुग्नुभयो':'⬇ पुतलीको पसल: '+shopDistance+' मिटर अगाडि';if(walking&&driveMode){const speed=.34;speedDisplay.textContent='गति: '+Math.round(speed*35)+' km/h';taxi.position.x+=dx*speed;taxi.position.z+=dz*speed;taxi.position.x=Math.max(-145,Math.min(145,taxi.position.x));taxi.position.z=Math.max(-205,Math.min(45,taxi.position.z));taxi.position.y=terrainHeight(taxi.position.x,taxi.position.z);if(Math.hypot(dx,dz)>.05)taxi.rotation.y=Math.atan2(dx,dz);taxiWheels.forEach(w=>w.rotation.x+=speed*2.4)}
+let missionDone=false;function sayNepali(t){if(!('speechSynthesis' in window)){document.querySelector('#msg').textContent=t;return}const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}function talkToPutali(e){if(e)e.preventDefault();const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<9;if(!near){document.querySelector('#msg').textContent='पहिले हिँड्नुहोस् र पुतलीको नजिक पुग्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}}const talkButton=document.querySelector('#talk');talkButton.addEventListener('pointerup',talkToPutali);talkButton.addEventListener('click',e=>{e.preventDefault()});
+// ================= NEPALI BATTLE ROYALE PROTOTYPE =================
+// Browser prototype: one local player + nine lightweight AI opponents.
+const br={health:100,ammo:30,reserve:120,weapon:0,alive:10,started:Date.now(),zoneRadius:145,quality:0,colorBlind:false,crouch:false,eliminated:0};
+const brToast=document.querySelector('#brToast');
+function brSay(t){brToast.textContent=t;brToast.style.display='block';clearTimeout(brSay.timer);brSay.timer=setTimeout(()=>brToast.style.display='none',2200)}
+function brHud(){document.querySelector('#hpText').textContent=Math.max(0,Math.ceil(br.health));document.querySelector('#healthFill').style.width=Math.max(0,br.health)+'%';document.querySelector('#ammoText').textContent=br.ammo;document.querySelector('#aliveText').textContent=br.alive;document.querySelector('#zoneText').textContent=Math.round(br.zoneRadius)+'m';}
+const botMat=mat(0x9d4938),botHeadMat=mat(0xb97855),botDark=mat(0x262b32),botGlow=mat(0xff5b42);
+const bots=[];
+for(let i=0;i<9;i++){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),botMat);body.position.y=1.25;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),botHeadMat);head.position.y=2.05;g.add(head);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.22),botDark);pack.position.set(0,1.35,-.28);g.add(pack);
+ const marker=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),botGlow);marker.position.y=2.55;g.add(marker);
+ const a=i/9*Math.PI*2,r=24+(i%3)*13;
+ g.position.set(Math.cos(a)*r,terrainHeight(Math.cos(a)*r,Math.sin(a)*r-35),Math.sin(a)*r-35);
+ scene.add(g);bots.push({group:g,hp:100,alive:true,phase:i*.8,shootAt:Date.now()+5000+i*900});
+}
+const zoneRing=new THREE.Mesh(new THREE.RingGeometry(1,1.5,96),new THREE.MeshBasicMaterial({color:0x39d8ff,side:THREE.DoubleSide,transparent:true,opacity:.8}));
+zoneRing.rotation.x=-Math.PI/2;zoneRing.position.set(0,terrainHeight(0,-35)+.25,-35);scene.add(zoneRing);
+function reloadBR(){if(br.ammo>=30||br.reserve<=0)return;const n=Math.min(30-br.ammo,br.reserve);br.ammo+=n;br.reserve-=n;brHud();brSay('हतियार Reload भयो');}
+function fireBR(){
+ if(br.health<=0){brSay('खेल समाप्त भयो');return}
+ if(br.ammo<=0){brSay('गोली सकियो! Reload गर्नुहोस्');return}
+ br.ammo--;brHud();
+ const origin=player.position.clone();origin.y+=1.55;
+ const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
+ const ray=new THREE.Raycaster(origin,forward,0,48);
+ const targets=bots.filter(b=>b.alive).map(b=>b.group.children[0]);
+ const hits=ray.intersectObjects(targets,false);
+ if(hits.length){const bot=bots.find(b=>b.alive&&b.group===hits[0].object.parent);if(bot){bot.hp-=34;if(bot.hp<=0){bot.alive=false;scene.remove(bot.group);br.alive--;br.eliminated++;brSay('प्रतिद्वन्द्वी हटाइयो!');}else brSay('लाग्यो! प्रतिद्वन्द्वीको स्वास्थ्य घट्यो');brHud();}}
+}
+document.querySelector('#fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();fireBR()});
+document.querySelector('#reloadBtn').addEventListener('click',reloadBR);
+document.querySelector('#weaponBtn').addEventListener('click',()=>{br.weapon=1-br.weapon;document.querySelector('#weaponBtn').textContent=br.weapon?'हतियार २':'हतियार १';brSay(br.weapon?'मौलिक हतियार: हिमाली SMG':'मौलिक हतियार: पहाडी राइफल');});
+document.querySelector('#crouchBtn').addEventListener('click',()=>{br.crouch=!br.crouch;player.scale.y=br.crouch?.72:1;document.querySelector('#crouchBtn').textContent=br.crouch?'उठ्नु':'बस्नु';});
+document.querySelector('#qualityBtn').addEventListener('click',()=>{br.quality=(br.quality+1)%3;const names=['Low','Medium','High'];renderer.setPixelRatio(Math.min(devicePixelRatio,[.85,1.2,1.7][br.quality]));renderer.shadowMap.enabled=br.quality===2;document.querySelector('#qualityBtn').textContent='ग्राफिक्स: '+names[br.quality];brSay(names[br.quality]+' ग्राफिक्स लागू भयो');});
+document.querySelector('#colorBtn').addEventListener('click',()=>{br.colorBlind=!br.colorBlind;document.querySelector('#colorBtn').textContent='रङ मोड: '+(br.colorBlind?'सहज':'सामान्य');zoneRing.material.color.set(br.colorBlind?0xffd400:0x39d8ff);brSay('रङ पहिचान मोड परिवर्तन भयो');});
+function updateBattleRoyale(dt){
+ const elapsed=(Date.now()-br.started)/1000;
+ // Safe zone starts shrinking after 35 seconds, then keeps closing.
+ if(elapsed>35)br.zoneRadius=Math.max(18,145-(elapsed-35)*.34);
+ zoneRing.scale.set(br.zoneRadius,br.zoneRadius,1);
+ const px=driveMode?taxi.position.x:player.position.x,pz=driveMode?taxi.position.z:player.position.z;
+ const outside=Math.hypot(px,pz+35)>br.zoneRadius;
+ if(outside){br.health-=dt*2.8;if(Math.floor(elapsed)%3===0)document.querySelector('#zoneText').textContent='बाहिर!';}
+ // Lightweight opponent movement and occasional damage when nearby.
+ for(const b of bots){if(!b.alive)continue;const g=b.group;b.phase+=dt*.35;const dxp=player.position.x-g.position.x,dzp=player.position.z-g.position.z,d=Math.hypot(dxp,dzp);
+  if(d>8){g.position.x+=Math.sign(dxp)*dt*.7;g.position.z+=Math.sign(dzp)*dt*.7;g.position.y=terrainHeight(g.position.x,g.position.z);g.rotation.y=Math.atan2(dxp,dzp);}
+  if(d<24&&Date.now()>b.shootAt&&br.health>0){br.health-=4;b.shootAt=Date.now()+2600+Math.random()*1800;}
+ }
+ if(br.health<=0){br.health=0;walking=false;document.querySelector('#msg').textContent='खेल समाप्त भयो — फेरि सुरु गर्न पेज Reload गर्नुहोस्';}
+ brHud();
+}
+
+function animate(){requestAnimationFrame(animate);shopArrow.rotation.y+=.012;const activeActor=driveMode?taxi:player;updateBattleRoyale(Math.min(.05,1/60));const shopDistance=Math.round(Math.hypot(activeActor.position.x+5,activeActor.position.z+7));distanceLabel.textContent=shopDistance<8?'📍 पुतलीको पसल आइपुग्नुभयो':'⬇ पुतलीको पसल: '+shopDistance+' मिटर अगाडि';if(walking&&driveMode){const speed=.34;speedDisplay.textContent='गति: '+Math.round(speed*35)+' km/h';taxi.position.x+=dx*speed;taxi.position.z+=dz*speed;taxi.position.x=Math.max(-145,Math.min(145,taxi.position.x));taxi.position.z=Math.max(-205,Math.min(45,taxi.position.z));taxi.position.y=terrainHeight(taxi.position.x,taxi.position.z);if(Math.hypot(dx,dz)>.05)taxi.rotation.y=Math.atan2(dx,dz);taxiWheels.forEach(w=>w.rotation.x+=speed*2.4)}
 if(!driveMode){speedDisplay.textContent='गति: ० km/h';}if(walking&&!driveMode){const speed=.14;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-145,Math.min(145,player.position.x));player.position.z=Math.max(-205,Math.min(45,player.position.z));player.position.y=terrainHeight(player.position.x,player.position.z);player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-Math.sin(Date.now()*.012)*.22;arms[1].rotation.x=Math.sin(Date.now()*.012)*.22}
 if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<11){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}// Subtle idle breathing and head movement for both characters.
 const idleTime=Date.now()*.001;
