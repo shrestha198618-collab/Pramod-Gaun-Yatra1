@@ -85,10 +85,10 @@ try {
  try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
  catch(secondError) { throw new Error('Three.js CDN दुवैबाट लोड भएन: '+secondError); }
 }
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ef);scene.fog=new THREE.Fog(0x9bd5ef,100,260);
-const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,420);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5f7ff,0x637b42,2));const sun=new THREE.DirectionalLight(0xfff0d2,2.2);sun.position.set(-18,30,15);sun.castShadow=true;scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9df);scene.fog=new THREE.Fog(0xa9c9d7,125,330);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,520);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f5ff,0x536c3c,2.15));scene.add(new THREE.AmbientLight(0xffffff,.22));const sun=new THREE.DirectionalLight(0xffedcf,2.35);sun.position.set(-42,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.camera.near=1;sun.shadow.camera.far=190;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 // Rolling 3D village terrain: a level central village with raised green ridges around it
 function terrainHeight(x,z){
@@ -114,7 +114,7 @@ for(let i=0;i<pos.count;i++){
  pos.setZ(i,terrainHeight(x,z));
 }
 terrainGeo.computeVertexNormals();
-const groundMaterial=new THREE.MeshStandardMaterial({color:0x679d4c,roughness:1});
+const groundMaterial=new THREE.MeshStandardMaterial({color:0x679d4c,roughness:.96,metalness:0});
 const ground=new THREE.Mesh(terrainGeo,groundMaterial);
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Mosaic of 5x5 Esri World Imagery tiles centered on Lalbandi-13, Pattharkot.
@@ -128,7 +128,7 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   if(loaded+failed!==49)return;
   if(loaded){
    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-   tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+   tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    groundMaterial.map=tex;groundMaterial.color.set(0xffffff);groundMaterial.needsUpdate=true;
    document.querySelector('#hint').textContent='पत्थरकोट वडा १३ • स्याटेलाइट 3D';
   }else{document.querySelector('#hint').textContent='3D गाउँ नक्सा • स्याटेलाइट जडान भएन';}
@@ -608,7 +608,8 @@ document.querySelector('#fireBtn').addEventListener('pointerdown',e=>{e.preventD
 document.querySelector('#reloadBtn').addEventListener('click',reloadBR);
 document.querySelector('#weaponBtn').addEventListener('click',()=>{if(!br.started||br.finished){brSay('Battle सुरु भएपछि मात्र हतियार बदल्न सकिन्छ');return}br.weapon=1-br.weapon;document.querySelector('#weaponBtn').textContent=br.weapon?'हतियार २':'हतियार १';brSay(br.weapon?'मौलिक हतियार: हिमाली SMG':'मौलिक हतियार: पहाडी राइफल');});
 document.querySelector('#crouchBtn').addEventListener('click',()=>{if(!br.started||br.finished){brSay('Battle सुरु भएपछि मात्र बस्न सकिन्छ');return}br.crouch=!br.crouch;player.scale.y=br.crouch?0.72:1;document.querySelector('#crouchBtn').textContent=br.crouch?'उठ्नु':'बस्नु';});
-document.querySelector('#qualityBtn').addEventListener('click',()=>{br.quality=(br.quality+1)%3;const names=['Low','Medium','High'];renderer.setPixelRatio(Math.min(devicePixelRatio,[.85,1.2,1.7][br.quality]));renderer.shadowMap.enabled=br.quality===2;document.querySelector('#qualityBtn').textContent='ग्राफिक्स: '+names[br.quality];brSay(names[br.quality]+' ग्राफिक्स लागू भयो');});
+function applyGraphicsQuality(level){br.quality=level;const names=['LOW','MEDIUM','HIGH'];const ratios=[.8,1.2,Math.min(1.6,devicePixelRatio)];renderer.setPixelRatio(Math.min(devicePixelRatio,ratios[level]));renderer.shadowMap.enabled=level>0;sun.shadow.mapSize.set(level===2?2048:1024,level===2?2048:1024);sun.shadow.radius=level===2?4:2;sun.shadow.needsUpdate=true;renderer.toneMappingExposure=level===0?1.06:level===1?1.12:1.16;document.querySelector('#qualityBtn').textContent='ग्राफिक्स: '+names[level];}applyGraphicsQuality(1);
+document.querySelector('#qualityBtn').addEventListener('click',()=>{applyGraphicsQuality((br.quality+1)%3);brSay(['LOW','MEDIUM','HIGH'][br.quality]+' ग्राफिक्स लागू भयो');});
 document.querySelector('#colorBtn').addEventListener('click',()=>{br.colorBlind=!br.colorBlind;document.querySelector('#colorBtn').textContent='रङ मोड: '+(br.colorBlind?'सहज':'सामान्य');zoneRing.material.color.set(br.colorBlind?0xffd400:0x39d8ff);brSay('रङ पहिचान मोड परिवर्तन भयो');});
 document.querySelector('#startBattle').addEventListener('click',()=>{if(br.started)return;br.started=Date.now();document.querySelector('#startBattle').style.display='none';brSay('Battle सुरु भयो! तपाईंसँग ५ मिनेट समय छ।');});
 document.querySelector('#restartBattle').addEventListener('click',()=>location.reload());
