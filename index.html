@@ -17,16 +17,20 @@ scene.add(new THREE.HemisphereLight(0xe5f7ff,0x637b42,2));const sun=new THREE.Di
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 // Rolling 3D village terrain: a level central village with raised green ridges around it
 function terrainHeight(x,z){
- const distance=Math.hypot(x,z);
- const fade=Math.max(0,Math.min(1,(distance-17)/34));
- const broad=(Math.sin(x*.027+z*.019)*7.2+Math.cos(z*.034-x*.022)*5.4);
- const folds=(Math.sin(x*.078+z*.061)*2.1+Math.cos(z*.105-x*.052)*1.65);
- const fine=(Math.sin(x*.19+z*.14)*.42+Math.cos(z*.23-x*.17)*.34);
- const ridgeA=13*Math.exp(-Math.pow((x+68)/24,2))*Math.exp(-Math.pow((z+72)/105,2));
- const ridgeB=10*Math.exp(-Math.pow((x-76)/27,2))*Math.exp(-Math.pow((z+118)/110,2));
- const ridgeC=8*Math.exp(-Math.pow((x+112)/30,2))*Math.exp(-Math.pow((z-5)/85,2));
- const valley=-3.2*Math.exp(-Math.pow((x-24)/18,2))*Math.exp(-Math.pow((z+22)/55,2));
- return (broad+folds+fine+ridgeA+ridgeB+ridgeC+valley)*fade;
+ const distance=Math.hypot(x,z),fade=Math.max(0,Math.min(1,(distance-15)/30));
+ // PUBG-inspired rugged ridgelines, steep shoulders, ravines and irregular cliff faces.
+ const broad=Math.sin(x*.021+z*.018)*8.5+Math.cos(z*.026-x*.019)*6.8;
+ const ridged=Math.pow(Math.abs(Math.sin(x*.043+z*.027)),.42)*9.5+
+               Math.pow(Math.abs(Math.cos(z*.037-x*.031)),.5)*7.2;
+ const folds=Math.sin(x*.105+z*.073)*2.8+Math.cos(z*.13-x*.067)*2.1;
+ const crags=Math.sin(x*.31+z*.22)*.85+Math.cos(z*.27-x*.29)*.72;
+ const ridgeA=24*Math.exp(-Math.pow((x+72)/19,2))*Math.exp(-Math.pow((z+83)/112,2));
+ const ridgeB=19*Math.exp(-Math.pow((x-79)/21,2))*Math.exp(-Math.pow((z+119)/115,2));
+ const ridgeC=16*Math.exp(-Math.pow((x+119)/23,2))*Math.exp(-Math.pow((z-2)/90,2));
+ const ridgeD=13*Math.exp(-Math.pow((x-8)/15,2))*Math.exp(-Math.pow((z+145)/48,2));
+ const ravine=-8*Math.exp(-Math.pow((x-25)/13,2))*Math.exp(-Math.pow((z+30)/65,2));
+ const terraceCut=Math.sin(x*.055-z*.038)*1.9;
+ return (broad+ridged+folds+crags+ridgeA+ridgeB+ridgeC+ridgeD+ravine+terraceCut)*fade;
 }
 const terrainGeo=new THREE.PlaneGeometry(420,420,320,320);
 const pos=terrainGeo.attributes.position;
@@ -201,6 +205,42 @@ function detailedHouse(x,z,wall=0xd8bd91,roofColor=0x8e4632,scale=1){
 for(const h of [[-35,-12,0xd9c49b],[31,-8,0xd4b88a],[-36,-28,0xc9a77c],[34,-31,0xe0c99c],[-19,-48,0xd9bd8d],[17,-59,0xc8a77e],[-48,-72,0xd4b98b],[48,-79,0xcbb08a],[-4,-86,0xdcc69c],[64,-25,0xd7bd91],[-62,-39,0xc9ad82]]){
  detailedHouse(h[0],h[1],h[2],0x87412f,.85+Math.random()*.25);
 }
+
+// Public-service centre: police post, health post, school and ward office.
+function publicBuilding(x,z,name,wallColor,roofColor,kind){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);
+ const w=10,d=7,h=3.5;
+ const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(wallColor));walls.position.y=h/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.35,d+1),mat(roofColor));roof.position.y=h+.18;g.add(roof);
+ const porch=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.22,2.1),mat(0x8a6845));porch.position.set(0,.22,d/2+1);g.add(porch);
+ for(const px of [-3.2,3.2]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.5,8),mat(0xeee4d1));col.position.set(px,1.35,d/2+1.8);g.add(col)}
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.1,.15),mat(0x553522));door.position.set(0,1.05,d/2+.08);g.add(door);
+ for(const px of [-3.2,3.2]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.05,.12),new THREE.MeshStandardMaterial({color:0x91c9d8,metalness:.1,roughness:.25}));win.position.set(px,2.15,d/2+.08);g.add(win)}
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=160;const c=canvas.getContext('2d');
+ c.fillStyle=kind==='police'?'#123f78':kind==='hospital'?'#f4f5ed':kind==='school'?'#245d3b':'#7a4b22';c.fillRect(0,0,768,160);
+ c.fillStyle=kind==='hospital'?'#b51f2b':'#fff4d1';c.font='bold 58px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(name,384,80);
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));board.position.set(0,4.45,d/2+.11);g.add(board);
+ if(kind==='hospital'){const crossV=new THREE.Mesh(new THREE.BoxGeometry(.35,1.1,.12),mat(0xd72e35));crossV.position.set(-4.1,2.5,d/2+.13);g.add(crossV);const crossH=new THREE.Mesh(new THREE.BoxGeometry(1.1,.35,.12),mat(0xd72e35));crossH.position.set(-4.1,2.5,d/2+.14);g.add(crossH)}
+ if(kind==='police'){const shield=new THREE.Mesh(new THREE.CircleGeometry(.55,6),mat(0xf0c94c));shield.position.set(-4.1,2.5,d/2+.14);g.add(shield)}
+ return g;
+}
+publicBuilding(43,-17,'प्रहरी चौकी',0xd7d4c4,0x315a83,'police');
+publicBuilding(-51,-25,'स्वास्थ्य चौकी',0xe8e5d9,0x3c9b68,'hospital');
+publicBuilding(48,-57,'श्री गाउँ विद्यालय',0xe2c78e,0x8b4938,'school');
+publicBuilding(-48,-96,'वडा कार्यालय',0xd9c5a2,0x47734d,'ward');
+// Community amenities: bus shelter, water tank, market stalls and playground.
+const shelter= new THREE.Group();shelter.position.set(31,terrainHeight(31,-48),-48);scene.add(shelter);
+const bench=new THREE.Mesh(new THREE.BoxGeometry(5,.25,1),mat(0x79502f));bench.position.set(0,.65,0);shelter.add(bench);
+for(const x of [-2.3,2.3]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.5,8),mat(0x4c4b43));p.position.set(x,1.25,-.4);shelter.add(p)}
+const busRoof=new THREE.Mesh(new THREE.BoxGeometry(5.4,.25,2),mat(0x315d48));busRoof.position.set(0,2.55,-.4);shelter.add(busRoof);
+const tank=new THREE.Group();tank.position.set(61,terrainHeight(61,-88),-88);scene.add(tank);
+const tankLegMat=mat(0x555b5b);for(const x of [-1.4,1.4])for(const z of [-1.4,1.4]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5,8),tankLegMat);leg.position.set(x,2.5,z);tank.add(leg)}
+const waterTank=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,2,16),mat(0x4c91b5));waterTank.position.y=6;tank.add(waterTank);
+const market= new THREE.Group();market.position.set(18,terrainHeight(18,-10),-10);scene.add(market);
+for(let i=0;i<3;i++){const stall=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.7,2.2),mat([0xc98b4b,0x9baf72,0xb96c50][i]));stall.position.set(i*3.2,1,0);market.add(stall);const awning=new THREE.Mesh(new THREE.BoxGeometry(3,.18,2.5),mat([0xd94b3d,0xe8c64c,0x3b8aab][i]));awning.position.set(i*3.2,2,0);market.add(awning)}
+const court=box(39,.12,-76,18,.2,12,0x9a9a82);court.position.y=terrainHeight(39,-76)+.12;
+for(let i=0;i<2;i++){const hoop=new THREE.Mesh(new THREE.TorusGeometry(.55,.06,8,20),mat(0xe5a33a));hoop.position.set(33+i*12,3,-76);scene.add(hoop)}
+
 // Courtyards, stone retaining walls and little footpaths around houses.
 for(let i=0;i<18;i++){
  const x=-62+(i*17)%125,z=-12-Math.floor(i/4)*19;
@@ -347,6 +387,22 @@ for(let side of [-1,1]){
 }
 for(let j=0;j<3;j++){const button=sphere(player,0,1.54-j*.13,.34,.025,.025,.018,mat(0xd6c9a8),10)}
 player.position.set(-5,0,5);
+
+// More villagers with distinct faces, clothing colours and walking idle poses.
+function makeVillager(x,z,shirtColor,trouserColor,gender=0){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);
+ const skinMat=mat(gender?0x986344:0xb87951),hairMat=mat(0x211914),shirt=mat(shirtColor),pants=mat(trouserColor);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.55,5,12),shirt);torso.position.y=1.28;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,18,14),skinMat);head.position.y=2.02;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,16,10),hairMat);hair.scale.set(1,.55,1);hair.position.set(0,2.22,-.035);g.add(hair);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0xffffff));eye.position.set(side*.105,2.05,.255);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),mat(0x211914));pupil.position.set(side*.105,2.05,.286);g.add(pupil)}
+ const legs=[];for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.09,.78,10),pants);leg.position.set(side*.15,.43,0);g.add(leg);legs.push(leg);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.68,10),shirt);arm.position.set(side*.38,1.3,0);arm.rotation.z=side*.12;g.add(arm)}
+ if(gender){const wrap=new THREE.Mesh(new THREE.ConeGeometry(.43,.8,12),mat(0x8a3447));wrap.position.y=.45;g.add(wrap)}
+ return {group:g,legs};
+}
+const villagers=[];
+for(const v of [[-15,-13,0x356eaa,0x30333b,0],[24,-30,0x9a4d35,0x262d35,0],[-38,-48,0x397b50,0x252a31,0],[34,-66,0xd0a33d,0x30333b,0],[-58,-57,0x754a9b,0x27252a,1],[8,-83,0x3d8b91,0x282a31,0],[57,-34,0xb34c42,0x292b30,1],[-27,-89,0x477b50,0x292b30,0]])villagers.push(makeVillager(...v));
+
 // A driveable village taxi with body, cabin, windows, lights, mirrors and four wheels.
 const taxi=new THREE.Group();scene.add(taxi);taxi.position.set(-9,terrainHeight(-9,5),5);taxi.visible=true;taxi.renderOrder=5;
 const taxiBodyMat=mat(0xf2c52c),taxiDark=mat(0x262b30),glass= new THREE.MeshStandardMaterial({color:0x8dc4d4,metalness:.15,roughness:.25}),rubber=mat(0x17191c);
