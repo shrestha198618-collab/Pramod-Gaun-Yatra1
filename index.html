@@ -16,39 +16,46 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerW
 scene.add(new THREE.HemisphereLight(0xe5f7ff,0x637b42,2));const sun=new THREE.DirectionalLight(0xfff0d2,2.2);sun.position.set(-18,30,15);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 // Rolling 3D village terrain: a level central village with raised green ridges around it
-const terrainGeo=new THREE.PlaneGeometry(360,360,120,120);
+function terrainHeight(x,z){
+ const fade=Math.max(0,Math.min(1,(Math.hypot(x,z)-18)/38));
+ const broad=(Math.sin(x*.032+z*.018)*5.2+Math.cos(z*.041-x*.025)*3.8);
+ const folds=(Math.sin(x*.095+z*.055)*1.35+Math.cos(z*.12-x*.045)*1.1);
+ const ridgeA=8*Math.exp(-Math.pow((x+62)/19,2))*Math.exp(-Math.pow((z+65)/90,2));
+ const ridgeB=6*Math.exp(-Math.pow((x-70)/22,2))*Math.exp(-Math.pow((z+105)/95,2));
+ return (broad+folds+ridgeA+ridgeB)*fade;
+}
+const terrainGeo=new THREE.PlaneGeometry(360,360,180,180);
 const pos=terrainGeo.attributes.position;
 for(let i=0;i<pos.count;i++){
  const x=pos.getX(i), z=-pos.getY(i);
- const distance=Math.hypot(x,z);
- const fade=Math.max(0,Math.min(1,(distance-24)/30));
- const hills=(Math.sin(x*.105+z*.045)*1.9+Math.cos(z*.13-x*.035)*1.4+Math.sin((x+z)*.07)*1.1)*fade;
- pos.setZ(i,hills);
+ pos.setZ(i,terrainHeight(x,z));
 }
 terrainGeo.computeVertexNormals();
 const groundMaterial=new THREE.MeshStandardMaterial({color:0x679d4c,roughness:1});
 const ground=new THREE.Mesh(terrainGeo,groundMaterial);
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// Real satellite imagery for Patharkot (Esri World Imagery); terrain relief remains 3D.
+// Mosaic of 3x3 Esri World Imagery tiles centered on Lalbandi-13, Pattharkot.
 (async()=>{
- try{
-  const lat=27.11076,lon=85.65800,zoom=16,n=2**zoom;
-  const tx=Math.floor((lon+180)/360*n);
-  const rad=lat*Math.PI/180;
-  const ty=Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*n);
-  const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>{
-   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
-   const cx=canvas.getContext('2d');
-   cx.drawImage(img,76,76,360,360,0,0,512,512);
+ const zoom=16,lat=27.11076,lon=85.65800,n=2**zoom;
+ const tx=Math.floor((lon+180)/360*n),rad=lat*Math.PI/180;
+ const ty=Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*n);
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=768;
+ const cx=canvas.getContext('2d');let loaded=0,failed=0;
+ const finish=()=>{
+  if(loaded+failed!==9)return;
+  if(loaded){
    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
    groundMaterial.map=tex;groundMaterial.color.set(0xffffff);groundMaterial.needsUpdate=true;
-   document.querySelector('#hint').textContent='पत्थरकोट • स्याटेलाइट भू-दृश्य 3D';
-  };
-  img.onerror=()=>{document.querySelector('#hint').textContent='पत्थरकोट • 3D गाउँ नक्सा';};
-  img.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+ty+'/'+tx;
- }catch(e){console.warn('Satellite imagery unavailable',e)}
+   document.querySelector('#hint').textContent='पत्थरकोट वडा १३ • स्याटेलाइट 3D';
+  }else{document.querySelector('#hint').textContent='3D गाउँ नक्सा • स्याटेलाइट जडान भएन';}
+ };
+ for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{cx.drawImage(img,(ox+1)*256,(oy+1)*256,256,256);loaded++;finish();};
+  img.onerror=()=>{failed++;finish();};
+  img.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+(ty+oy)+'/'+(tx+ox);
+ }
 })();
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.5*s,7),mat(0x765035));trunk.position.set(x,.75*s,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.6*s,7),mat(0x286b39));crown.position.set(x,2.5*s,z);crown.castShadow=true;scene.add(crown)}
@@ -81,9 +88,19 @@ house(13,-14,0xd8b889);house(-16,-24,0xc8a276);house(18,-38,0xd4bd91);
 for(let i=0;i<5;i++){box(7+i*1.3,.18,-12, .9,.35,.9,0x8d6843)}
 // More connected village roads: a winding main road and smaller lanes.
 function road(points,width,color=0xb49a70){
- const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.11,p[1])));
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,width/2,8,false),mat(color));
- mesh.receiveShadow=true;scene.add(mesh);return mesh;
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])));
+ const verts=[],uv=[],indices=[],steps=140;
+ for(let i=0;i<=steps;i++){
+  const t=i/steps,p=curve.getPoint(t),tan=curve.getTangent(t);
+  const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+  const y=terrainHeight(p.x,p.z)+.2;
+  const a=new THREE.Vector3(p.x,0,p.z).addScaledVector(side,width/2);
+  const b=new THREE.Vector3(p.x,0,p.z).addScaledVector(side,-width/2);
+  verts.push(a.x,y,a.z,b.x,y,b.z);uv.push(0,t,1,t);
+  if(i<steps){const q=i*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);return mesh;
 }
 road([[-5,35],[-4,20],[-7,5],[-5,-7],[-1,-19],[5,-34],[12,-49],[19,-68]],7,0x9c886d);
 road([[-5,-13],[-15,-18],[-25,-26],[-33,-39]],3.5,0xb9a17a);
