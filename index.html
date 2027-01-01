@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>प्रमोदको गाउँ यात्रा</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd5ef;font-family:system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0}#hud{position:fixed;top:12px;left:12px;color:white;text-shadow:0 2px 4px #234;font-weight:700;z-index:2}#hint{font-size:12px;font-weight:500}#pad{position:fixed;bottom:22px;left:20px;width:142px;height:142px;border-radius:50%;background:#ffffff44;border:2px solid #fff8;z-index:3}#stick{position:absolute;width:58px;height:58px;left:40px;top:40px;border-radius:50%;background:#fff9;border:2px solid #fff}#jump{position:fixed;right:24px;bottom:35px;width:76px;height:76px;border-radius:50%;border:2px solid white;background:#e8a23acc;color:#fff;font-weight:800;font-size:15px;z-index:20;pointer-events:auto;touch-action:none} #talk{z-index:20;pointer-events:auto;touch-action:none} #pad{z-index:15;touch-action:none}#mission{position:fixed;right:12px;top:12px;z-index:4;background:#fffE;color:#183b25;padding:10px 12px;border-radius:12px;max-width:190px;font-size:12px;box-shadow:0 2px 8px #2345}#talk{position:fixed;right:24px;bottom:125px;width:76px;height:54px;border-radius:14px;border:2px solid white;background:#247b54dd;color:white;font-weight:800;z-index:3}#msg{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#123b;color:white;padding:7px 12px;border-radius:18px;font-size:12px;white-space:nowrap}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd5ef;font-family:system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0}#mapPanel{position:fixed;left:10px;bottom:178px;z-index:8;background:#102d25d9;color:white;padding:8px 10px;border:1px solid #ffffff66;border-radius:12px;font-size:11px;line-height:1.6;pointer-events:none}#mapPanel b{color:#ffe08a}#mapCredit{position:fixed;right:8px;bottom:7px;z-index:8;background:#ffffffcc;color:#222;padding:3px 6px;border-radius:5px;font-size:10px}#hud{position:fixed;top:12px;left:12px;color:white;text-shadow:0 2px 4px #234;font-weight:700;z-index:2}#hint{font-size:12px;font-weight:500}#pad{position:fixed;bottom:22px;left:20px;width:142px;height:142px;border-radius:50%;background:#ffffff44;border:2px solid #fff8;z-index:3}#stick{position:absolute;width:58px;height:58px;left:40px;top:40px;border-radius:50%;background:#fff9;border:2px solid #fff}#jump{position:fixed;right:24px;bottom:35px;width:76px;height:76px;border-radius:50%;border:2px solid white;background:#e8a23acc;color:#fff;font-weight:800;font-size:15px;z-index:20;pointer-events:auto;touch-action:none} #talk{z-index:20;pointer-events:auto;touch-action:none} #pad{z-index:15;touch-action:none}#mission{position:fixed;right:12px;top:12px;z-index:4;background:#fffE;color:#183b25;padding:10px 12px;border-radius:12px;max-width:190px;font-size:12px;box-shadow:0 2px 8px #2345}#talk{position:fixed;right:24px;bottom:125px;width:76px;height:54px;border-radius:14px;border:2px solid white;background:#247b54dd;color:white;font-weight:800;z-index:3}#msg{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#123b;color:white;padding:7px 12px;border-radius:18px;font-size:12px;white-space:nowrap}
 </style>
 </head>
-<body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
+<body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><div id="mapPanel">🧭 <b>गाउँको नक्सा</b><br>🏡 बस्ती　🌾 खेत<br>🌲 वन　🌊 खोला<br>📍 पुतलीको पसल</div><div id="mapCredit">Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5ef);scene.fog=new THREE.Fog(0x9bd5ef,100,260);
@@ -54,7 +54,7 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{cx.drawImage(img,(ox+1)*256,(oy+1)*256,256,256);loaded++;finish();};
   img.onerror=()=>{failed++;finish();};
-  img.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+(ty+oy)+'/'+(tx+ox);
+  img.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+(ty+oy)+'/'+(tx+ox);
  }
 })();
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
@@ -137,6 +137,84 @@ const templeRoof=new THREE.Mesh(new THREE.ConeGeometry(4.5,2.4,4),mat(0x9c4935))
 box(-28,1.15,-40.35,1.4,1.8,.15,0x563a28);
 const templeSign=document.createElement('canvas');templeSign.width=512;templeSign.height=100;const ts=templeSign.getContext('2d');ts.fillStyle='#fff0c4';ts.fillRect(0,0,512,100);ts.fillStyle='#6b3022';ts.font='bold 48px sans-serif';ts.textAlign='center';ts.fillText('जल्किनी मन्दिर',256,68);
 const templeBoard=new THREE.Mesh(new THREE.PlaneGeometry(4, .8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(templeSign)}));templeBoard.position.set(-28,2.7,-40.25);scene.add(templeBoard);
+
+// Dense settlement detail: multi-room homes, doors, windows, verandas and stone yards.
+function detailedHouse(x,z,wall=0xd8bd91,roofColor=0x8e4632,scale=1){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);
+ const w=4.8*scale,d=4.2*scale,h=2.7*scale;
+ const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(wall));walls.position.y=h/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.9*scale,1.9*scale,4),mat(roofColor));roof.rotation.y=Math.PI/4;roof.position.y=h+0.75*scale;roof.scale.z=.82;roof.castShadow=true;g.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.85*scale,1.75*scale,.12),mat(0x55351f));door.position.set(0,.88*scale,d/2+.07);g.add(door);
+ for(const side of [-1,1]){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.78*scale,.72*scale,.13),mat(0x8fc3ce));win.position.set(side*1.35*scale,1.72*scale,d/2+.08);g.add(win);
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.9*scale,.09*scale,.16),mat(0x593d27));frame.position.set(side*1.35*scale,2.1*scale,d/2+.1);g.add(frame);
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(.9*scale,.09*scale,.16),mat(0x593d27));sill.position.set(side*1.35*scale,1.34*scale,d/2+.1);g.add(sill);
+ }
+ const veranda=new THREE.Mesh(new THREE.BoxGeometry(w*.9,.16*scale,1.1*scale),mat(0x8a6845));veranda.position.set(0,.22*scale,d/2+.55*scale);g.add(veranda);
+ for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.7*scale,8),mat(0x66462c));post.position.set(side*1.8*scale,.95*scale,d/2+.95*scale);g.add(post);}
+ return g;
+}
+for(const h of [[-35,-12,0xd9c49b],[31,-8,0xd4b88a],[-36,-28,0xc9a77c],[34,-31,0xe0c99c],[-19,-48,0xd9bd8d],[17,-59,0xc8a77e],[-48,-72,0xd4b98b],[48,-79,0xcbb08a],[-4,-86,0xdcc69c],[64,-25,0xd7bd91],[-62,-39,0xc9ad82]]){
+ detailedHouse(h[0],h[1],h[2],0x87412f,.85+Math.random()*.25);
+}
+// Courtyards, stone retaining walls and little footpaths around houses.
+for(let i=0;i<18;i++){
+ const x=-62+(i*17)%125,z=-12-Math.floor(i/4)*19;
+ const yard=box(x,.12,z,7,.18,6,0x9a8a6c);yard.position.y=terrainHeight(x,z)+.1;
+ for(let k=0;k<4;k++){const xx=x-3.3+k*2.2;const fence=box(xx,.55,z-3,.12,.9,.12,0x755a3a);fence.position.y=terrainHeight(xx,z-3)+.45;}
+}
+// Vegetable plots and orchard rows.
+for(let i=0;i<9;i++){
+ const x=-48+i*12,z=-92-(i%3)*8;
+ const plot=box(x,terrainHeight(x,z)+.13,z,8,.16,6,0x5d8c3e);
+ for(let j=0;j<5;j++)for(let k=0;k<4;k++){
+  const plant=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),mat((j+k)%2?0x3c8738:0x6b9b3c));
+  plant.position.set(x-3+j*1.45,terrainHeight(x-3+j*1.45,z-2+k*1.3)+.45,z-2+k*1.3);scene.add(plant);
+ }
+}
+// Forest clusters and scattered boulders over the upper slopes.
+for(let i=0;i<150;i++){
+ const x=(Math.random()-.5)*260,z=-35-Math.random()*150;
+ if(Math.abs(x)<18&&z>-85)continue;
+ tree(x,z,.65+Math.random()*1.8);
+}
+for(let i=0;i<45;i++){
+ const x=(Math.random()-.5)*190,z=-35-Math.random()*135;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+Math.random()*1.2,0),mat(0x77796b));
+ rock.position.set(x,terrainHeight(x,z)+.25,z);rock.scale.y=.55;scene.add(rock);
+}
+// Waterfall and stepped stream gorge with banks and footbridge.
+const fall=new THREE.Mesh(new THREE.PlaneGeometry(3.8,8),new THREE.MeshStandardMaterial({color:0x80d8e8,transparent:true,opacity:.82,roughness:.18,side:THREE.DoubleSide}));
+fall.position.set(25,4,-55);scene.add(fall);
+for(let i=0;i<14;i++){
+ const foam=new THREE.Mesh(new THREE.SphereGeometry(.18+Math.random()*.18,8,6),mat(0xe3fbff));
+ foam.position.set(24+Math.random()*2,Math.random()*7-1,-55+Math.random()*2);scene.add(foam);
+}
+for(const side of [-1,1])for(let i=0;i<20;i++){
+ const boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(.6+Math.random()*.8),mat(0x77776a));
+ boulder.position.set(25+side*(3+Math.random()*2),terrainHeight(25+side*4,-55+i*2)+.5,-70+i*2);scene.add(boulder);
+}
+// Prayer flags and a tall lookout tower on the ridge.
+for(let i=0;i<5;i++){
+ const pole=box(-31+i*.75,2,-46,.05,4,.05,0x6b5136);
+ const flag=new THREE.Mesh(new THREE.PlaneGeometry(.8,.42),mat([0x3986ce,0xe4d34d,0xc94b46,0x4a9a57,0xffffff][i]));
+ flag.position.set(-30.6+i*.75,3.55,-46);scene.add(flag);
+}
+const tower= new THREE.Group();tower.position.set(54,terrainHeight(54,-104),-104);scene.add(tower);
+const towerBase=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.7,7,8),mat(0x8a795e));towerBase.position.y=3.5;tower.add(towerBase);
+const towerTop=new THREE.Mesh(new THREE.ConeGeometry(2,2.2,8),mat(0x984b35));towerTop.position.y=8;tower.add(towerTop);
+// Simple grazing goats and cows as recognizable village life props.
+function animal(x,z,coat=0xf0eee5,big=false){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);scene.add(g);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),mat(coat));body.scale.set(big?1.1:.65,.55,.42);body.position.y=.9;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),mat(coat));head.position.set(0,1.15,.58);g.add(head);
+ for(const side of [-1,1]){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,.65,8),mat(0x554638));leg.position.set(side*.48,.36,side*.08);g.add(leg);
+ }
+ return g;
+}
+animal(12,-28,0xf2eee0,false);animal(15,-29,0x5e5042,false);animal(-21,-54,0x8b8173,true);animal(-18,-54,0xe9e1d1,true);
+
 // Putali NPC with a detailed face, hair, blouse, skirt and visible arms
 const putali=new THREE.Group();scene.add(putali);putali.position.set(-5,0,-2.1);
 const skin=mat(0xb87951), blouse=mat(0xe6a5bd), skirt=mat(0x25232a), sash=mat(0xb84b36), pHairMat=mat(0x211914);
@@ -221,7 +299,7 @@ walkButton.addEventListener('pointercancel',walkStop);
 walkButton.addEventListener('lostpointercapture',walkStop);
 walkButton.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')dz=-1;if(e.key==='ArrowDown'||e.key==='s')dz=1;if(e.key==='ArrowLeft'||e.key==='a')dx=-1;if(e.key==='ArrowRight'||e.key==='d')dx=1;walking=true});addEventListener('keyup',()=>{dx=dz=0;walking=false});
-let missionDone=false;function sayNepali(t){if(!('speechSynthesis' in window)){document.querySelector('#msg').textContent=t;return}const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}function talkToPutali(e){if(e)e.preventDefault();const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<9;if(!near){document.querySelector('#msg').textContent='पहिले हिँड्नुहोस् र पुतलीको नजिक पुग्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}}const talkButton=document.querySelector('#talk');talkButton.addEventListener('pointerup',talkToPutali);talkButton.addEventListener('click',e=>{e.preventDefault()});function animate(){requestAnimationFrame(animate);shopArrow.rotation.y+=.012;const shopDistance=Math.round(Math.hypot(player.position.x+5,player.position.z+7));distanceLabel.textContent=shopDistance<8?'📍 पुतलीको पसल आइपुग्नुभयो':'⬇ पुतलीको पसल: '+shopDistance+' मिटर अगाडि';if(walking){const speed=.14;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-190,Math.min(35,player.position.z));player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-Math.sin(Date.now()*.012)*.22;arms[1].rotation.x=Math.sin(Date.now()*.012)*.22}
-if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<11){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);if(mapView){camera.position.lerp(new THREE.Vector3(player.position.x,95,player.position.z+.01),.12);camera.lookAt(new THREE.Vector3(player.position.x,0,player.position.z));}else{camera.position.lerp(new THREE.Vector3(player.position.x,10,player.position.z+23),.08);camera.lookAt(target);}renderer.render(scene,camera)}
+let missionDone=false;function sayNepali(t){if(!('speechSynthesis' in window)){document.querySelector('#msg').textContent=t;return}const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}function talkToPutali(e){if(e)e.preventDefault();const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<9;if(!near){document.querySelector('#msg').textContent='पहिले हिँड्नुहोस् र पुतलीको नजिक पुग्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}}const talkButton=document.querySelector('#talk');talkButton.addEventListener('pointerup',talkToPutali);talkButton.addEventListener('click',e=>{e.preventDefault()});function animate(){requestAnimationFrame(animate);shopArrow.rotation.y+=.012;const shopDistance=Math.round(Math.hypot(player.position.x+5,player.position.z+7));distanceLabel.textContent=shopDistance<8?'📍 पुतलीको पसल आइपुग्नुभयो':'⬇ पुतलीको पसल: '+shopDistance+' मिटर अगाडि';if(walking){const speed=.14;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-145,Math.min(145,player.position.x));player.position.z=Math.max(-205,Math.min(45,player.position.z));player.position.y=terrainHeight(player.position.x,player.position.z);player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-Math.sin(Date.now()*.012)*.22;arms[1].rotation.x=Math.sin(Date.now()*.012)*.22}
+if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<11){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);if(mapView){camera.position.lerp(new THREE.Vector3(0,168, -58),.08);camera.lookAt(new THREE.Vector3(0,0,-58));}else{camera.position.lerp(new THREE.Vector3(player.position.x,10,player.position.z+23),.08);camera.lookAt(target);}renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
