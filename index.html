@@ -151,7 +151,7 @@ road([[-7,-45],[-12,-49],[-15,-54],[-19,-60],[-22,-66],[-26,-72],[-30,-78]],3.6,
  }
  for(const p of [[-12,20],[-3,2],[5,-18],[15,-42],[22,-68],[-17,-29],[-29,-52]])lamp(p[0],p[1]);
  const welcome=new THREE.Group();welcome.position.set(-16,terrainHeight(-16,24),24);welcome.rotation.y=.2;scene.add(welcome);
- const board=new THREE.Mesh(new THREE.BoxGeometry(7,.95,.18),mat(0x245d3b));board.position.y=3.15;welcome.add(board);
+ const welcomeBoard=new THREE.Mesh(new THREE.BoxGeometry(7,.95,.18),mat(0x245d3b));welcomeBoard.position.y=3.15;welcome.add(welcomeBoard);
  const boardTrim=new THREE.Mesh(new THREE.BoxGeometry(7.2,1.12,.12),mat(0xe5c46b));boardTrim.position.set(0,3.15,-.12);welcome.add(boardTrim);welcome.add(board);
  const postMat=mat(0x65452b);for(const x of [-2.8,2.8]){const post=new THREE.Mesh(new THREE.BoxGeometry(.2,3.2,.2),postMat);post.position.set(x,1.6,0);welcome.add(post)}
  const welcomeText=document.createElement('canvas');welcomeText.width=1024;welcomeText.height=180;const wc=welcomeText.getContext('2d');wc.fillStyle='#174b30';wc.fillRect(0,0,1024,180);wc.strokeStyle='#f2d58a';wc.lineWidth=9;wc.strokeRect(8,8,1008,164);wc.fillStyle='#fff4cf';wc.font='bold 76px sans-serif';wc.textAlign='center';wc.textBaseline='middle';wc.fillText('पत्थरकोटमा स्वागत छ',512,91);
