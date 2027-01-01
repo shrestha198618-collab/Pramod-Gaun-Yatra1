@@ -59,6 +59,7 @@
 <body><div id="game"></div><div id="hud">🌄 प्रमोदको गाउँ यात्रा<div id="hint">पुतलीको चिया पसल • पहिलो यात्रा</div></div><div id="pad"><div id="stick"></div></div><button id="jump">हिँड्नुहोस्</button><div id="mission">🎯 मिसन १<br><b>पुतलीको चिया पसल खोज्नुहोस्</b><br><span id="progress">पसलतर्फ जानुहोस्</span></div><button id="talk">कुरा गर्नुहोस्</button><div id="msg">जॉयस्टिक चलाएर गाउँ घुम्नुहोस्</div><div id="mapPanel">🧭 <b>गाउँको नक्सा</b><br>🏡 बस्ती　🌾 खेत<br>🌲 वन　🌊 खोला<br>📍 पुतलीको पसल</div><div id="mapCredit">Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community</div><button id="drive">🚕 ट्याक्सी चढ्नुहोस्</button><button id="horn">📣 हर्न</button><div id="speed">गति: ० km/h</div><button id="mapView" style="position:fixed;right:12px;top:104px;z-index:12;padding:10px 12px;border:2px solid white;border-radius:12px;background:#174d36dd;color:white;font-weight:800">🛰️ नक्सा</button>
 <div id="brTop">⚔️ BATTLE ROYALE • <span id="battleTimer">05:00</span></div>
 <button id="startBattle" style="position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;padding:16px 26px;border:3px solid white;border-radius:16px;background:#c62828;color:white;font-size:20px;font-weight:900;box-shadow:0 4px 18px #0009">▶️ Battle सुरु गर्नुहोस्</button>
+<button id="restartBattle" style="display:none;position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:41;padding:14px 24px;border:2px solid white;border-radius:14px;background:#174d36;color:white;font-size:18px;font-weight:900">↻ फेरि खेल्नुहोस्</button>
 <div id="brHud">❤️ स्वास्थ्य <span id="hpText">100</span><div class="bar"><div id="healthFill"></div></div>
 🔫 गोली: <span id="ammoText">30</span>　👥 बाँकी: <span id="aliveText">10</span><br>🟢 सुरक्षित क्षेत्र: <span id="zoneText">145</span>m</div>
 <div id="brSettings"><button id="qualityBtn">ग्राफिक्स: LOW</button><button id="colorBtn">रङ मोड</button></div>
@@ -605,11 +606,13 @@ function fireBR(){
 }
 document.querySelector('#fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();fireBR()});
 document.querySelector('#reloadBtn').addEventListener('click',reloadBR);
-document.querySelector('#weaponBtn').addEventListener('click',()=>{br.weapon=1-br.weapon;document.querySelector('#weaponBtn').textContent=br.weapon?'हतियार २':'हतियार १';brSay(br.weapon?'मौलिक हतियार: हिमाली SMG':'मौलिक हतियार: पहाडी राइफल');});
-document.querySelector('#crouchBtn').addEventListener('click',()=>{br.crouch=!br.crouch;player.scale.y=br.crouch?.72:1;document.querySelector('#crouchBtn').textContent=br.crouch?'उठ्नु':'बस्नु';});
+document.querySelector('#weaponBtn').addEventListener('click',()=>{if(!br.started||br.finished){brSay('Battle सुरु भएपछि मात्र हतियार बदल्न सकिन्छ');return}br.weapon=1-br.weapon;document.querySelector('#weaponBtn').textContent=br.weapon?'हतियार २':'हतियार १';brSay(br.weapon?'मौलिक हतियार: हिमाली SMG':'मौलिक हतियार: पहाडी राइफल');});
+document.querySelector('#crouchBtn').addEventListener('click',()=>{if(!br.started||br.finished){brSay('Battle सुरु भएपछि मात्र बस्न सकिन्छ');return}br.crouch=!br.crouch;player.scale.y=br.crouch?0.72:1;document.querySelector('#crouchBtn').textContent=br.crouch?'उठ्नु':'बस्नु';});
 document.querySelector('#qualityBtn').addEventListener('click',()=>{br.quality=(br.quality+1)%3;const names=['Low','Medium','High'];renderer.setPixelRatio(Math.min(devicePixelRatio,[.85,1.2,1.7][br.quality]));renderer.shadowMap.enabled=br.quality===2;document.querySelector('#qualityBtn').textContent='ग्राफिक्स: '+names[br.quality];brSay(names[br.quality]+' ग्राफिक्स लागू भयो');});
 document.querySelector('#colorBtn').addEventListener('click',()=>{br.colorBlind=!br.colorBlind;document.querySelector('#colorBtn').textContent='रङ मोड: '+(br.colorBlind?'सहज':'सामान्य');zoneRing.material.color.set(br.colorBlind?0xffd400:0x39d8ff);brSay('रङ पहिचान मोड परिवर्तन भयो');});
 document.querySelector('#startBattle').addEventListener('click',()=>{if(br.started)return;br.started=Date.now();document.querySelector('#startBattle').style.display='none';brSay('Battle सुरु भयो! तपाईंसँग ५ मिनेट समय छ।');});
+document.querySelector('#restartBattle').addEventListener('click',()=>location.reload());
+function showBattleRestart(){document.querySelector('#restartBattle').style.display='block';}
 function updateBattleRoyale(dt){
  if(!br.started){document.querySelector('#battleTimer').textContent='05:00';return}
  const elapsed=(Date.now()-br.started)/1000;
@@ -621,7 +624,7 @@ function updateBattleRoyale(dt){
   br.finished=true;walking=false;dx=dz=0;
   const outcome=br.health>0?(br.alive===1?'विजय! सबै प्रतिद्वन्द्वी हटे।':'५ मिनेट पूरा! तपाईं बाँच्न सफल हुनुभयो।'):'समय सकियो — तपाईंको खेल समाप्त भयो।';
   document.querySelector('#msg').textContent=outcome;
-  brSay(outcome);
+  brSay(outcome);showBattleRestart();
  }
  if(br.finished){brHud();return}
  // Safe zone starts shrinking after 35 seconds and closes by match end.
@@ -635,7 +638,7 @@ function updateBattleRoyale(dt){
   if(d>8){g.position.x+=Math.sign(dxp)*dt*.7;g.position.z+=Math.sign(dzp)*dt*.7;g.position.y=terrainHeight(g.position.x,g.position.z);g.rotation.y=Math.atan2(dxp,dzp);}
   if(d<24&&Date.now()>b.shootAt&&br.health>0){br.health-=4;b.shootAt=Date.now()+2600+Math.random()*1800;}
  }
- if(br.health<=0&&!br.finished){br.health=0;br.finished=true;walking=false;dx=dz=0;document.querySelector('#msg').textContent='खेल समाप्त भयो — फेरि सुरु गर्न पेज Reload गर्नुहोस्';brSay('तपाईं आउट हुनुभयो!');}
+ if(br.health<=0&&!br.finished){br.health=0;br.finished=true;walking=false;dx=dz=0;document.querySelector('#msg').textContent='खेल समाप्त भयो — फेरि सुरु गर्न पेज Reload गर्नुहोस्';brSay('तपाईं आउट हुनुभयो!');showBattleRestart();}
  brHud();
 }
 
