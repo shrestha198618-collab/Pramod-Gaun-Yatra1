@@ -24,7 +24,7 @@ function terrainHeight(x,z){
  const ridgeB=6*Math.exp(-Math.pow((x-70)/22,2))*Math.exp(-Math.pow((z+105)/95,2));
  return (broad+folds+ridgeA+ridgeB)*fade;
 }
-const terrainGeo=new THREE.PlaneGeometry(360,360,180,180);
+const terrainGeo=new THREE.PlaneGeometry(360,360,260,260);
 const pos=terrainGeo.attributes.position;
 for(let i=0;i<pos.count;i++){
  const x=pos.getX(i), z=-pos.getY(i);
@@ -34,15 +34,15 @@ terrainGeo.computeVertexNormals();
 const groundMaterial=new THREE.MeshStandardMaterial({color:0x679d4c,roughness:1});
 const ground=new THREE.Mesh(terrainGeo,groundMaterial);
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// Mosaic of 3x3 Esri World Imagery tiles centered on Lalbandi-13, Pattharkot.
+// Mosaic of 5x5 Esri World Imagery tiles centered on Lalbandi-13, Pattharkot.
 (async()=>{
  const zoom=16,lat=27.11076,lon=85.65800,n=2**zoom;
  const tx=Math.floor((lon+180)/360*n),rad=lat*Math.PI/180;
  const ty=Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*n);
- const canvas=document.createElement('canvas');canvas.width=768;canvas.height=768;
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=1280;
  const cx=canvas.getContext('2d');let loaded=0,failed=0;
  const finish=()=>{
-  if(loaded+failed!==9)return;
+  if(loaded+failed!==25)return;
   if(loaded){
    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -50,9 +50,9 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
    document.querySelector('#hint').textContent='पत्थरकोट वडा १३ • स्याटेलाइट 3D';
   }else{document.querySelector('#hint').textContent='3D गाउँ नक्सा • स्याटेलाइट जडान भएन';}
  };
- for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+ for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++){
   const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>{cx.drawImage(img,(ox+1)*256,(oy+1)*256,256,256);loaded++;finish();};
+  img.onload=()=>{cx.drawImage(img,(ox+2)*256,(oy+2)*256,256,256);loaded++;finish();};
   img.onerror=()=>{failed++;finish();};
   img.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+(ty+oy)+'/'+(tx+ox);
  }
@@ -238,6 +238,13 @@ sphere(putali,0,1.96,.29,.04,.07,.045,skin);
 const pMouthCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.07,1.88,.25),new THREE.Vector3(0,1.86,.28),new THREE.Vector3(.07,1.88,.25));
 putali.add(new THREE.Mesh(new THREE.TubeGeometry(pMouthCurve,10,.01,6,false),mat(0x63352d)));
 const pBelt=new THREE.Mesh(new THREE.TorusGeometry(.39,.065,8,24),sash);pBelt.rotation.x=Math.PI/2;pBelt.position.y=.72;putali.add(pBelt);
+// Added character detail: hair part, bindi, blouse neckline, sari folds and hands.
+sphere(putali,0,2.08,.273,.035,.035,.018,mat(0x9d2525));
+const pHairPart=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),pHairMat);pHairPart.scale.set(.035,.19,.035);pHairPart.position.set(0,2.31,.12);putali.add(pHairPart);
+const pNeckline=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,6,24),mat(0xf1d6d8));pNeckline.rotation.x=Math.PI/2;pNeckline.position.set(0,1.48,.13);putali.add(pNeckline);
+for(let k=0;k<5;k++){const fold=new THREE.Mesh(new THREE.TorusGeometry(.43+k*.025,.012,5,28,Math.PI*.72),mat(0x51404a));fold.rotation.x=Math.PI/2;fold.position.set(0,.38+k*.11,0);putali.add(fold)}
+for(const side of [-1,1]){sphere(putali,side*.17,.17,.04,.035,.035,.035,mat(0xc79b35));sphere(putali,side*.17,1.68,.17,.035,.035,.025,mat(0xc79b35))}
+
 // Detailed, human-proportioned player character
 const player=new THREE.Group();scene.add(player);
 const skinTone=mat(0xb97855), hairTone=mat(0x211914), shirtTone=mat(0x28734b), trouserTone=mat(0x242b35), shoeTone=mat(0x30251f);
@@ -278,8 +285,25 @@ for(const side of [-1,1]){
  sphere(leg,0,-.82,.11,.14,.09,.23,shoeTone);
  legs.push(leg);
 }
+// Extra fine details to make the main character read more like a person.
+const shirtPocket=new THREE.Mesh(new THREE.BoxGeometry(.19,.22,.025),mat(0x1d5939));shirtPocket.position.set(-.19,1.42,.326);player.add(shirtPocket);
+const pocketStitch=new THREE.Mesh(new THREE.BoxGeometry(.13,.012,.012),mat(0xb8c6a8));pocketStitch.position.set(-.19,1.52,.345);player.add(pocketStitch);
+const belt=new THREE.Mesh(new THREE.BoxGeometry(.59,.075,.36),mat(0x443126));belt.position.y=.98;player.add(belt);
+const buckle=new THREE.Mesh(new THREE.BoxGeometry(.11,.09,.035),mat(0xc69a42));buckle.position.set(0,.98,.2);player.add(buckle);
+const collarV=new THREE.Mesh(new THREE.ConeGeometry(.13,.22,4),mat(0xded8c9));collarV.position.set(0,1.67,.22);collarV.rotation.x=Math.PI;player.add(collarV);
+for(let side of [-1,1]){
+ // Ear shape and small earlobe, plus extra hair volume at the temples.
+ sphere(player,side*.34,2.18,.025,.055,.085,.055,skinTone);
+ sphere(player,side*.28,2.38,-.01,.09,.18,.22,hairTone);
+ // Fingers and thumb on each hand.
+ for(let f=0;f<4;f++)sphere(player,side*.54+(f-1.5)*.035,.82,.105,.018,.075,.018,skinTone,10);
+ sphere(player,side*.49,.87,.13,.025,.06,.025,skinTone,10);
+ // Shirt sleeve hems and trouser seam accents.
+ const cuff=new THREE.Mesh(new THREE.TorusGeometry(.082,.012,5,14),mat(0xb5c9ad));cuff.position.set(side*.52,1.22,.025);cuff.rotation.x=Math.PI/2;player.add(cuff);
+}
+for(let j=0;j<3;j++){const button=sphere(player,0,1.54-j*.13,.34,.025,.025,.018,mat(0xd6c9a8),10)}
 player.position.set(-5,0,5);
-camera.position.set(-5,10,23);
+camera.position.set(-5,7.5,15);
 let mapView=false;
 document.querySelector('#mapView').addEventListener('click',()=>{
  mapView=!mapView;
@@ -300,6 +324,11 @@ walkButton.addEventListener('lostpointercapture',walkStop);
 walkButton.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')dz=-1;if(e.key==='ArrowDown'||e.key==='s')dz=1;if(e.key==='ArrowLeft'||e.key==='a')dx=-1;if(e.key==='ArrowRight'||e.key==='d')dx=1;walking=true});addEventListener('keyup',()=>{dx=dz=0;walking=false});
 let missionDone=false;function sayNepali(t){if(!('speechSynthesis' in window)){document.querySelector('#msg').textContent=t;return}const u=new SpeechSynthesisUtterance(t);u.lang='ne-NP';u.rate=.92;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ne'))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}function talkToPutali(e){if(e)e.preventDefault();const near=Math.hypot(player.position.x-putali.position.x,player.position.z-putali.position.z)<9;if(!near){document.querySelector('#msg').textContent='पहिले हिँड्नुहोस् र पुतलीको नजिक पुग्नुहोस्';return}if(missionDone){sayNepali('धन्यवाद प्रमोद! चिया पिएर गाउँ घुम्न जानुहोस्।');document.querySelector('#msg').textContent='पुतली: फेरि आउनु है!'}else{sayNepali('नमस्ते प्रमोद! पुतलीको चिया पसलमा स्वागत छ।');document.querySelector('#msg').textContent='पुतली: चिया खानुहुन्छ?'}}const talkButton=document.querySelector('#talk');talkButton.addEventListener('pointerup',talkToPutali);talkButton.addEventListener('click',e=>{e.preventDefault()});function animate(){requestAnimationFrame(animate);shopArrow.rotation.y+=.012;const shopDistance=Math.round(Math.hypot(player.position.x+5,player.position.z+7));distanceLabel.textContent=shopDistance<8?'📍 पुतलीको पसल आइपुग्नुभयो':'⬇ पुतलीको पसल: '+shopDistance+' मिटर अगाडि';if(walking){const speed=.14;player.position.x+=dx*speed;player.position.z+=dz*speed;player.position.x=Math.max(-145,Math.min(145,player.position.x));player.position.z=Math.max(-205,Math.min(45,player.position.z));player.position.y=terrainHeight(player.position.x,player.position.z);player.rotation.y=Math.atan2(dx,dz);legs[0].rotation.x=Math.sin(Date.now()*.012)*.5;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-Math.sin(Date.now()*.012)*.22;arms[1].rotation.x=Math.sin(Date.now()*.012)*.22}
-if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<11){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);if(mapView){camera.position.lerp(new THREE.Vector3(0,168, -58),.08);camera.lookAt(new THREE.Vector3(0,0,-58));}else{camera.position.lerp(new THREE.Vector3(player.position.x,10,player.position.z+23),.08);camera.lookAt(target);}renderer.render(scene,camera)}
+if(!missionDone&&Math.hypot(player.position.x+5,player.position.z+7)<11){missionDone=true;document.querySelector('#mission').innerHTML='✅ मिसन १ पूरा<br><b>पुतलीको पसल भेटियो!</b><br><span>अब पुतलीसँग कुरा गर्नुहोस्</span>';document.querySelector('#msg').textContent='मिसन पूरा भयो! कुरा गर्नुहोस् थिच्नुहोस्';sayNepali('बधाई छ प्रमोद! तपाईं पुतलीको चिया पसल पुग्नुभयो।')}// Subtle idle breathing and head movement for both characters.
+const idleTime=Date.now()*.001;
+player.children[1].scale.y=1+Math.sin(idleTime*2)*.012;
+putali.position.y=Math.sin(idleTime*1.7)*.018;
+putali.rotation.y=Math.sin(idleTime*.7)*.045;
+const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);if(mapView){camera.position.lerp(new THREE.Vector3(0,168, -58),.08);camera.lookAt(new THREE.Vector3(0,0,-58));}else{camera.position.lerp(new THREE.Vector3(player.position.x,7.5,player.position.z+15),.10);camera.lookAt(target);}renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
