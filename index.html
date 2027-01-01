@@ -17,14 +17,18 @@ scene.add(new THREE.HemisphereLight(0xe5f7ff,0x637b42,2));const sun=new THREE.Di
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
 // Rolling 3D village terrain: a level central village with raised green ridges around it
 function terrainHeight(x,z){
- const fade=Math.max(0,Math.min(1,(Math.hypot(x,z)-18)/38));
- const broad=(Math.sin(x*.032+z*.018)*5.2+Math.cos(z*.041-x*.025)*3.8);
- const folds=(Math.sin(x*.095+z*.055)*1.35+Math.cos(z*.12-x*.045)*1.1);
- const ridgeA=8*Math.exp(-Math.pow((x+62)/19,2))*Math.exp(-Math.pow((z+65)/90,2));
- const ridgeB=6*Math.exp(-Math.pow((x-70)/22,2))*Math.exp(-Math.pow((z+105)/95,2));
- return (broad+folds+ridgeA+ridgeB)*fade;
+ const distance=Math.hypot(x,z);
+ const fade=Math.max(0,Math.min(1,(distance-17)/34));
+ const broad=(Math.sin(x*.027+z*.019)*7.2+Math.cos(z*.034-x*.022)*5.4);
+ const folds=(Math.sin(x*.078+z*.061)*2.1+Math.cos(z*.105-x*.052)*1.65);
+ const fine=(Math.sin(x*.19+z*.14)*.42+Math.cos(z*.23-x*.17)*.34);
+ const ridgeA=13*Math.exp(-Math.pow((x+68)/24,2))*Math.exp(-Math.pow((z+72)/105,2));
+ const ridgeB=10*Math.exp(-Math.pow((x-76)/27,2))*Math.exp(-Math.pow((z+118)/110,2));
+ const ridgeC=8*Math.exp(-Math.pow((x+112)/30,2))*Math.exp(-Math.pow((z-5)/85,2));
+ const valley=-3.2*Math.exp(-Math.pow((x-24)/18,2))*Math.exp(-Math.pow((z+22)/55,2));
+ return (broad+folds+fine+ridgeA+ridgeB+ridgeC+valley)*fade;
 }
-const terrainGeo=new THREE.PlaneGeometry(360,360,260,260);
+const terrainGeo=new THREE.PlaneGeometry(420,420,320,320);
 const pos=terrainGeo.attributes.position;
 for(let i=0;i<pos.count;i++){
  const x=pos.getX(i), z=-pos.getY(i);
@@ -36,13 +40,13 @@ const ground=new THREE.Mesh(terrainGeo,groundMaterial);
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Mosaic of 5x5 Esri World Imagery tiles centered on Lalbandi-13, Pattharkot.
 (async()=>{
- const zoom=16,lat=27.11076,lon=85.65800,n=2**zoom;
+ const zoom=17,lat=27.11076,lon=85.65800,n=2**zoom;
  const tx=Math.floor((lon+180)/360*n),rad=lat*Math.PI/180;
- const ty=Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)/2*n);
- const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=1280;
+ const ty=Math.floor((1-Math.asinh(Math.tan(rad))/Math.PI)*.5*n);
+ const canvas=document.createElement('canvas');canvas.width=1792;canvas.height=1792;
  const cx=canvas.getContext('2d');let loaded=0,failed=0;
  const finish=()=>{
-  if(loaded+failed!==25)return;
+  if(loaded+failed!==49)return;
   if(loaded){
    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -50,15 +54,15 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
    document.querySelector('#hint').textContent='पत्थरकोट वडा १३ • स्याटेलाइट 3D';
   }else{document.querySelector('#hint').textContent='3D गाउँ नक्सा • स्याटेलाइट जडान भएन';}
  };
- for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++){
+ for(let oy=-3;oy<=3;oy++)for(let ox=-3;ox<=3;ox++){
   const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>{cx.drawImage(img,(ox+2)*256,(oy+2)*256,256,256);loaded++;finish();};
+  img.onload=()=>{cx.drawImage(img,(ox+3)*256,(oy+3)*256,256,256);loaded++;finish();};
   img.onerror=()=>{failed++;finish();};
   img.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+(ty+oy)+'/'+(tx+ox);
  }
 })();
 function box(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.5*s,7),mat(0x765035));trunk.position.set(x,.75*s,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.6*s,7),mat(0x286b39));crown.position.set(x,2.5*s,z);crown.castShadow=true;scene.add(crown)}
+function tree(x,z,s=1){const y=terrainHeight(x,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.5*s,7),mat(0x765035));trunk.position.set(x,y+.75*s,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05*s,2.6*s,7),mat(0x286b39));crown.position.set(x,y+2.5*s,z);crown.castShadow=true;scene.add(crown)}
 // distant green hills
 for(let i=0;i<9;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(10+i%3*3,12+i%4*3,7),mat(i%2?0x538b55:0x477c50));h.position.set(-48+i*12,5,-55-(i%3)*5);scene.add(h)}
 // The former straight rectangular strip is removed; the village is connected by curved roads below.
@@ -140,6 +144,22 @@ for(let i=0;i<7;i++){
  ridge.scale.set(24+i%3*7,7+i%2*3,13+i%4*3);
  ridge.position.set(-68+i*22,3,-86-(i%3)*17);
  ridge.castShadow=true;scene.add(ridge);
+}
+
+// Natural rock outcrops and grassy mounds on the new rolling hillside terrain.
+const rockMats=[mat(0x77766c),mat(0x918b7c),mat(0x5e665d)];
+for(let i=0;i<68;i++){
+ const angle=i*2.39996,rad=42+(i%9)*10;
+ const x=Math.cos(angle)*rad,z=Math.sin(angle)*rad-48;
+ const y=terrainHeight(x,z);
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.65+(i%4)*.22,0),rockMats[i%rockMats.length]);
+ rock.position.set(x,y+.35,z);rock.scale.set(1.25,.72,.95);rock.rotation.set(i*.17,i*.31,i*.11);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+}
+for(let i=0;i<42;i++){
+ const angle=i*2.17,rad=35+(i%8)*12;
+ const x=Math.cos(angle)*rad,z=Math.sin(angle)*rad-70,y=terrainHeight(x,z);
+ const mound=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),mat(i%2?0x4d8047:0x6c994f));
+ mound.position.set(x,y-.25,z);mound.scale.set(3.5+(i%3),.8,2.8+(i%4));mound.receiveShadow=true;scene.add(mound);
 }
 // terraced fields on both sides of the village trail
 for(let side of [-1,1]){
